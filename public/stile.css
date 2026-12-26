@@ -25,6 +25,7 @@ button { cursor: pointer; }
 .nome { font-weight: 700; font-size: 1.4rem; letter-spacing: -.02em; text-decoration: none; }
 nav { display: flex; flex: 1; gap: 1.5rem; font-size: 1rem; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
 nav a { text-decoration: none; padding: .5rem 0; }
+nav .forma { width: .8em; height: .8em; margin-right: .35em; }
 nav a:hover, nav a[aria-current] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: .35em; }
 nav .lingua { margin-left: auto; }
 
@@ -54,8 +55,9 @@ nav .lingua { margin-left: auto; }
 .legenda label:hover { background: var(--mare); }
 .legenda select { width: 15.5rem; max-width: calc(100% - 3.5rem); margin: 0 .9rem .5rem 2.6rem; padding: .3rem .4rem; border-width: 1px; font-size: .95rem; }
 .legenda label:not(:has(:checked)) + select { display: none; }
+.testuale::-webkit-details-marker { display: none; }
 .chiuso:disabled { text-decoration: none; color: inherit; }
-.chiuso { border: 0; background: none; padding: .4rem 0; margin-top: .3rem; text-decoration: underline; text-underline-offset: .18em; font-size: .95rem; }
+.testuale { display: inline-block; list-style: none; cursor: pointer; border: 0; background: none; padding: .3rem 0; text-decoration: underline; text-underline-offset: .18em; font-size: .95rem; }
 .scarica { border: 0; border-top: 2px solid var(--riga); background: var(--nero); color: #fff; font-weight: 700; padding: .8rem .9rem; text-align: left; }
 .scarica:hover { background: var(--mare); color: var(--nero); }
 #scheda { position: absolute; top: 1.25rem; right: 4rem; width: min(22rem, calc(100% - 2.5rem)); max-height: calc(100% - 6rem); overflow-y: auto; z-index: 4; background: #fff; border: 2px solid var(--riga); border-top: .8rem solid var(--c); padding: 1rem 1.1rem 1.1rem; line-height: 1.4; }
@@ -101,6 +103,8 @@ select { padding: .5rem; border: 2px solid var(--riga); background: #fff; font-w
 .testo h3, .eventi h3 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
 .azione { background: var(--nero); color: #fff; margin-top: .6rem; }
 .profili { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; font-weight: 500; }
+.conti { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0 0 1rem; }
+.conti div { border: 2px solid var(--riga); padding: .8rem 1rem 1rem; } .conti dd { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 1rem; font-variant-numeric: tabular-nums; }
 th, td { text-align: left; padding: .45rem .6rem .45rem 0; border-bottom: 1px solid var(--riga); vertical-align: top; }
 .modulo { display: grid; gap: 1rem; padding-top: .5rem; }
@@ -134,8 +138,8 @@ footer p { margin: .8rem 0 0; } footer p:not(.piccolo) a { margin-right: 1.2rem;
   .nome { width: 100%; line-height: 1.5; }
   nav { gap: .55rem; font-size: .88rem; }
   .lungo { display: none; }
-  nav a:has(.lungo)::first-letter { text-transform: uppercase; }
-  nav a:has(.lungo) { display: inline-block; }
+  nav a:first-child { display: none; } /* alla mappa porta già il nome del sito */
+  nav a { text-transform: capitalize; } /* tolta la parte lunga resta una parola sola */
   nav .lingua { position: absolute; top: .3rem; right: 1.25rem; }
   .testo, .eventi { margin-inline: 1.25rem; }
   .testo .grande { font-size: 1.35rem; }

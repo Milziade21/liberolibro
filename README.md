@@ -5,7 +5,7 @@
 *A map of independent bookshops, libraries and record shops in Italy. In Italian and English, with no ads, no sign-up and no star ratings. [English below](#in-english).*
 
 - **Una mappa in 3D** con ricerca e filtri. Scegli una città e la mappa ci va, con i suoi luoghi in evidenza. Le biblioteche si accendono con un clic.
-- **La libreria del giorno**: una al giorno, scelta con un'idea strana o a caso, con scritto come è stata controllata.
+- **La libreria del giorno**: una al giorno, scelta con un'idea strana o a caso. Sulla sua scheda, «Perché l'ho scelta» racconta il motivo.
 - **Non comprarlo su Amazon, compralo da loro**: quando esistono, sulla scheda ci sono i link agli ebook e al negozio online della libreria.
 - **Da portare via**: file per Google My Maps (KML), tabella (CSV), GeoJSON, immagine.
 - **Appuntamenti** letti dai siti dei luoghi, mai dai social.
@@ -50,6 +50,8 @@ npm run collect   # aggiorna i dati e rilegge i siti (qualche minuto)
 | [`data/albo.json`](data/albo.json) | librerie indipendenti nell'Albo ministeriale delle librerie di qualità 2024-2026 |
 | [`carte.py`](carte.py), [`indizi.js`](indizi.js) | una o due volte l'anno, a mano: chi vende libri e dischi secondo le Carte Cultura del Ministero, in [`data/indizi.json`](data/indizi.json) |
 | [`data/guide.json`](data/guide.json) | negozi di dischi nominati da Rockol e Rockit: indizi da confermare |
+| [`conti.js`](conti.js) | spese e ore di lavoro pubblicate su «Il progetto»: si lancia a mano, scrive [`data/conti.json`](data/conti.json) |
+| [`rilievo.py`](rilievo.py) | prepara i riquadri del rilievo, che sfuma attorno all'Italia |
 | [`data/a-mano.json`](data/a-mano.json) | luoghi aggiunti, corretti o rimossi a mano: gli aggiornamenti li rispettano |
 
 ## Come lavora la raccolta
@@ -98,7 +100,7 @@ L'`id` di un luogo si legge nell'indirizzo quando apri la sua scheda (`/#n470839
 { "2027-01-01": { "id": "n123", "it": { "titolo": "...", "testo": "Un paragrafo.\n\nUn altro." }, "en": { "titolo": "...", "testo": "..." } } }
 ```
 
-I costi mensili pubblicati sul sito stanno in `data/costi.json`: `[{ "mese": "2027-01", "voce": "Hosting", "euro": 5 }]`
+Spese, donazioni e ore stanno in `data/conti.json`. `node conti.js` aggiorna il consumo di Railway e le ore. A mano si scrivono `ricevuto`, `oreAMano` e le altre voci di `costi`, per esempio `{ "mese": "2026-12", "voce": "Dominio", "euro": 0 }`.
 </details>
 
 <details><summary>Pubblicazione</summary>

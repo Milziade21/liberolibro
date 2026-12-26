@@ -87,8 +87,13 @@ a.equal(somma, B, 'le parti non coprono tutto');
 a.equal(esporta(luoghi, q({ tipi: 'constructor', regione: 'Atlantide' })), null);
 a(esporta([{ ...luoghi[0], n: '=1+1' }], q({ formato: 'csv' })).corpo.includes("'=1+1"));
 
-const d = { luoghi, eventi, aggiornato: leggi('aggiornato.json'), costi: leggi('costi.json'), daVerificare: leggi('da-verificare.json'), verifiche: {}, programma, perId: new Map(luoghi.map(l => [l.id, l])) };
+const d = { luoghi, eventi, aggiornato: leggi('aggiornato.json'), conti: leggi('conti.json'), daVerificare: leggi('da-verificare.json'), verifiche: {}, programma, perId: new Map(luoghi.map(l => [l.id, l])) };
 d.giorno = g1;
 a(!pagina('/libreria-del-giorno', { ...d, programma: { [require('./giorno.js').oggi()]: { id: g1.id, it: { titolo: '<b>T', testo: 'uno\n\ndue' } } } }, {}, q({})).includes('<b>T'));
 for (const r in ROTTE) { const h = pagina(r, d, { '2026-12': { pagine: 1 } }, q({ regione: '<script>' })); a(!/undefined|NaN|\[object/.test(h), r); a(!h.includes('<script>"'), r); }
+const sch = r => JSON.parse(pagina(r, d, {}, q({})).match(/id="testi">(.*?)<\/script>/)[1]).giorno;
+a(sch('/').id === g1.id && sch('/').breve === 'Scelta in modo casuale.' && sch('/en').testo.length > 1); // «Perché l'ho scelta», giorno senza idea
+const mod = pagina('/contatti', d, {}, q({ luogo: g1.id })); a(/value="correggi" selected/.test(mod) && mod.includes(g1.n.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;')));
+const { ore } = require('./conti.js'), T0 = Date.UTC(2026, 11, 5), min = n => T0 + n * 6e4; // 2 sessioni: 30 minuti e un messaggio solo, più 15 minuti ciascuna
+a.deepEqual(ore([min(30), min(0), min(300)]), { '2026-12': 1 });
 console.log(`OK: ${luoghi.length} luoghi, ${eventi.length} eventi, ${Object.keys(ROTTE).length} pagine`);

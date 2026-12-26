@@ -37,8 +37,8 @@ const stile = {
   version: 8, glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
   sources: {
     omt: { type: 'vector', url: 'https://tiles.openfreemap.org/planet' },
-    rilievo: { type: 'raster-dem', tiles: [location.origin + '/terrain/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, minzoom: 4, maxzoom: 7, bounds: [5.6, 35.1, 19.4, 47.9] },
-    ombre: { type: 'raster-dem', tiles: [location.origin + '/terrain/{z}/{x}/{y}.png'], encoding: 'terrarium', tileSize: 256, minzoom: 4, maxzoom: 7, bounds: [5.6, 35.1, 19.4, 47.9] },
+    rilievo: { type: 'raster-dem', tiles: [location.origin + '/terrain/{z}/{x}/{y}.png?v=2'], encoding: 'terrarium', tileSize: 256, minzoom: 4, maxzoom: 7, bounds: [5.6, 35.1, 19.4, 47.9] },
+    ombre: { type: 'raster-dem', tiles: [location.origin + '/terrain/{z}/{x}/{y}.png?v=2'], encoding: 'terrarium', tileSize: 256, minzoom: 4, maxzoom: 7, bounds: [5.6, 35.1, 19.4, 47.9] },
     italia: { type: 'geojson', data: '/italia.geojson' },
   },
   terrain: { source: 'rilievo', exaggeration: 2 },
@@ -169,15 +169,18 @@ function apri(id, vola = true) {
   mostra(l.k, l.g || 'altro');
   const q = encodeURIComponent([l.n, l.a, l.c].filter(Boolean).join(', '));
   const link = [[T.sito, l.w], [T.negozio, l.sh], [T.ebook, l.eb], ['Instagram', l.ig], ['Facebook', l.fb], ['Discogs', l.dc]].filter(x => x[1]);
-  const s = $('#scheda');
+  const s = $('#scheda'), oggi = T.giorno?.id === l.id && T.giorno;
   s.style.setProperty('--c', `var(--${l.k})`);
-  s.innerHTML = `<button class="x" aria-label="${T.chiudi}">×</button><h2>${esc(l.n)}</h2><p>${T.tipo1[l.k]}${l.g ? ` · ${T.generi[l.k][l.g]}` : ''}${l.u && l.g !== 'usato' ? `. ${T.usato}` : ''}</p><p>${l.a ? esc(l.a) + '<br>' : ''}<a href="#citta=${encodeURIComponent(chiave(l))}" title="${T.tuttaCitta}">${esc(chiave(l))}</a></p>`
-    + (T.giorno?.id === l.id ? `<p><a href="${T.giorno.via}"><b>${T.delgiorno[l.k]}</b></a>. ${esc(T.giorno.prova)}</p>` : '')
+  s.innerHTML = `<button class="x" aria-label="${T.chiudi}">×</button><div><h2>${esc(l.n)}</h2><p>${T.tipo1[l.k]}${l.g ? ` · ${T.generi[l.k][l.g]}` : ''}${l.u && l.g !== 'usato' ? `. ${T.usato}` : ''}</p><p>${l.a ? esc(l.a) + '<br>' : ''}<a href="#citta=${encodeURIComponent(chiave(l))}" title="${T.tuttaCitta}">${esc(chiave(l))}</a></p>`
+    + (oggi ? `<p><b>${T.delgiorno[l.k]}</b>. ${esc(oggi.breve)}<br><button type="button" class="testuale gira">${T.perche}</button></p>` : '')
     + (link.length ? `<p class="link">${link.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</p>` : '')
     + (l.o ? `<p><b>${T.orari}</b><br>${esc(orari(l.o)).replace(/\n/g, '<br>')}</p>` : '')
-    + `<p class="link"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${T.maps}</a><a href="https://maps.apple.com/?ll=${l.y},${l.x}&q=${encodeURIComponent(l.n)}" target="_blank" rel="noopener">${T.apple}</a></p><p class="piccolo">${l.da ? `${T.tipoDa} ${T.da[l.da]}. ` : T.generi[l.k] ? `${T.tipoNo} <a href="${T.contatti}">${T.tipoDimmi}</a>. ` : ''}${T.nota}</p><button type="button" class="chiuso">${T.chiuso}</button>`;
+    + `<p class="link"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${T.maps}</a><a href="https://maps.apple.com/?ll=${l.y},${l.x}&q=${encodeURIComponent(l.n)}" target="_blank" rel="noopener">${T.apple}</a></p><p class="piccolo">${T.nota}</p><button type="button" class="testuale chiuso">${T.chiuso}</button>
+<details><summary class="testuale">${T.correggi}</summary><p>${l.da ? `${T.tipoDa} ${T.da[l.da]}. ` : T.generi[l.k] ? `${T.tipoNo} ` : ''}<a href="${T.contatti}?luogo=${encodeURIComponent(l.id)}">${T.scrivi}</a></p></details></div>`
+    + (oggi ? `<div class="retro" hidden><h2>${T.perche}</h2>${oggi.testo.map(x => `<p>${esc(x)}</p>`).join('')}<p class="link"><button type="button" class="testuale gira">${T.indietro}</button><a href="${oggi.via}">${T.altri}</a></p></div>` : '');
   s.hidden = false; s.scrollTop = 0; s.focus({ preventScroll: true });
   s.querySelector('.x').onclick = chiudi;
+  for (const b of s.querySelectorAll('.gira')) b.onclick = () => { for (const x of s.querySelectorAll(':scope > div')) x.hidden = !x.hidden; s.scrollTop = 0; s.focus({ preventScroll: true }); };
   s.querySelector('.chiuso').onclick = async e => {
     const b = e.target; b.disabled = true;
     try { await manda({ cosa: 'chiuso', id: l.id, nome: `${l.n}, ${l.c}` }); b.textContent = document.body.dataset.ok; } catch { b.textContent = document.body.dataset.ko; b.disabled = false; }

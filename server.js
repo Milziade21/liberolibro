@@ -12,7 +12,7 @@ fs.mkdirSync(STORE, { recursive: true });
 
 const leggi = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'data', f)));
 const tutti = leggi('luoghi.json');
-const dati = { luoghi: tutti, eventi: leggi('eventi.json'), aggiornato: leggi('aggiornato.json'), costi: leggi('costi.json'), daVerificare: leggi('da-verificare.json'), programma: leggi('giorni.json') };
+const dati = { luoghi: tutti, eventi: leggi('eventi.json'), aggiornato: leggi('aggiornato.json'), conti: leggi('conti.json'), daVerificare: leggi('da-verificare.json'), programma: leggi('giorni.json') };
 const zippati = new Map();
 
 // ---------- controlli a mano (da /posta): { id: { d: 'AAAA-MM-GG', e: 'aperta'|'chiusa' } }. Un luogo chiuso sparisce subito. ----------
@@ -39,14 +39,13 @@ const salva = () => { if (!sporco) return; scrivi(FC, JSON.stringify(conta)); sp
 setInterval(salva, 10e3).unref();
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { salva(); process.exit(0); });
 
-// ---------- persone: un cookie con dentro solo la data dell'ultima visita, uguale per tutti quelli venuti quel giorno. Niente identificativi. ----------
+// ---------- visite: un cookie con dentro solo la data dell'ultima visita, uguale per tutti quelli venuti quel giorno. Niente identificativi. ----------
 // ponytail: la chiamata si può falsificare e chi cancella i cookie conta due volte. Per capire se il sito è usato basta.
 function visita(req, res) {
   if (req.headers['sec-gpc'] === '1' || req.headers.dnt === '1' || /bot|crawl|spider|preview|curl|headless/i.test(req.headers['user-agent'] || 'bot')) return rispondi(req, res, 204);
   const g = oggi(), prima = (req.headers.cookie || '').match(/(?:^|; )visita=(\d{4}-\d\d-\d\d)(?:;|$)/)?.[1];
   if (prima === g) return rispondi(req, res, 204);
-  if (prima?.slice(0, 7) !== g.slice(0, 7)) piu('persone');
-  if (prima) piu('ritorni');
+  piu(prima ? 'ritorni' : 'persone'); // persone = prime visite; la somma dei due sono le visite, al massimo una al giorno per browser
   rispondi(req, res, 204, undefined, undefined, { 'Set-Cookie': `visita=${g}; Path=/; Max-Age=15552000; SameSite=Lax; HttpOnly${/https/.test(req.headers['x-forwarded-proto']) ? '; Secure' : ''}` });
 }
 

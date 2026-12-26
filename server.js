@@ -19,8 +19,10 @@ const zippati = new Map();
 const FV = path.join(STORE, 'verifiche.json');
 dati.verifiche = {}; try { dati.verifiche = JSON.parse(fs.readFileSync(FV)); } catch { /* primo avvio */ }
 let luoghiJson, scelto = {};
+// Negozi di dischi trovati ma senza conferma: entrano sulla mappa quando da /posta qualcuno dice che sono aperti.
+const forse = dati.daVerificare.filter(l => l.k === 'dischi' && l.y && !tutti.some(t => t.id === l.id));
 function applica() {
-  dati.luoghi = tutti.filter(l => dati.verifiche[l.id]?.e !== 'chiusa');
+  dati.luoghi = [...tutti, ...forse.filter(l => dati.verifiche[l.id]?.e === 'aperta')].filter(l => dati.verifiche[l.id]?.e !== 'chiusa');
   dati.perId = new Map(dati.luoghi.map(l => [l.id, l]));
   luoghiJson = JSON.stringify(dati.luoghi); zippati.delete('luoghi'); scelto = {};
 }
@@ -94,7 +96,7 @@ function posta(req, res) { // casella privata: HTTP Basic, esiste solo se la pas
     if (data && troppi(req.headers['x-real-ip'] || req.socket.remoteAddress)) return rispondi(req, res, 429, 'text/plain', 'troppi tentativi');
     res.setHeader('WWW-Authenticate', 'Basic realm="posta"'); return rispondi(req, res, 401, 'text/plain', '401');
   }
-  if (req.method !== 'POST') return rispondi(req, res, 200, 'text/html; charset=utf-8', postaHtml(messaggi().reverse(), Array.from({ length: 7 }, (_, i) => [oggi(i), delGiorno(dati.luoghi, oggi(i), dati.programma)]), dati, tutti), { 'Cache-Control': 'no-store' });
+  if (req.method !== 'POST') return rispondi(req, res, 200, 'text/html; charset=utf-8', postaHtml(messaggi().reverse(), Array.from({ length: 7 }, (_, i) => [oggi(i), delGiorno(dati.luoghi, oggi(i), dati.programma)]), dati, [...tutti, ...forse], forse.filter(l => !dati.verifiche[l.id])), { 'Cache-Control': 'no-store' });
   // Il browser rimanda la password da solo: si accettano solo invii partiti da questa stessa pagina.
   let da; try { da = new URL(req.headers.origin).host; } catch { /* assente o 'null' */ }
   if (da !== req.headers.host) return rispondi(req, res, 403, 'text/plain', '403');
@@ -103,7 +105,7 @@ function posta(req, res) { // casella privata: HTTP Basic, esiste solo se la pas
   req.on('end', () => { try {
     const d = new URLSearchParams(s), id = d.get('id'), e = d.get('esito');
     if (d.get('via')) salvaMessaggi(messaggi().filter(m => m.t !== d.get('via')));
-    else if (tutti.some(l => l.id === id) && ['aperta', 'chiusa', 'annulla'].includes(e)) {
+    else if ([...tutti, ...forse].some(l => l.id === id) && ['aperta', 'chiusa', 'annulla'].includes(e)) {
       if (e === 'annulla') delete dati.verifiche[id]; else dati.verifiche[id] = { d: oggi(), e };
       scrivi(FV, JSON.stringify(dati.verifiche)); applica();
     } else return rispondi(req, res, 400, 'text/plain', '400');

@@ -12,15 +12,15 @@ const PROFILI = [ // aggiungi qui Instagram: ['Instagram', 'https://www.instagra
 ];
 
 const ROTTE = {
-  '/': ['it', 'mappa'], '/biblioteche': ['it', 'biblioteche'], '/librerie': ['it', 'librerie'], '/progetto': ['it', 'progetto'], '/contatti': ['it', 'contatti'], '/libreria-del-giorno': ['it', 'giorno'], '/metodo': ['it', 'metodo'], '/privacy': ['it', 'privacy'],
-  '/en': ['en', 'mappa'], '/en/libraries': ['en', 'biblioteche'], '/en/bookshops': ['en', 'librerie'], '/en/about': ['en', 'progetto'], '/en/contact': ['en', 'contatti'], '/en/bookshop-of-the-day': ['en', 'giorno'], '/en/method': ['en', 'metodo'], '/en/privacy': ['en', 'privacy'],
+  '/': ['it', 'mappa'], '/biblioteche': ['it', 'biblioteche'], '/librerie': ['it', 'librerie'], '/dischi': ['it', 'dischi'], '/progetto': ['it', 'progetto'], '/contatti': ['it', 'contatti'], '/libreria-del-giorno': ['it', 'giorno'], '/metodo': ['it', 'metodo'], '/privacy': ['it', 'privacy'],
+  '/en': ['en', 'mappa'], '/en/libraries': ['en', 'biblioteche'], '/en/bookshops': ['en', 'librerie'], '/en/records': ['en', 'dischi'], '/en/about': ['en', 'progetto'], '/en/contact': ['en', 'contatti'], '/en/bookshop-of-the-day': ['en', 'giorno'], '/en/method': ['en', 'metodo'], '/en/privacy': ['en', 'privacy'],
 };
 const via = (lang, id) => Object.keys(ROTTE).find(k => ROTTE[k][0] === lang && ROTTE[k][1] === id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 const T = {
   it: {
-    voci: { mappa: 'La mappa', biblioteche: 'Biblioteche', librerie: 'Librerie indipendenti', progetto: 'Il progetto', contatti: 'Contatti', giorno: 'Libreria del giorno', metodo: 'Come è fatta', privacy: 'Privacy e dati' },
+    voci: { mappa: 'La mappa', biblioteche: 'Biblioteche', librerie: 'Librerie indipendenti', dischi: 'Negozi di dischi', progetto: 'Il progetto', contatti: 'Contatti', giorno: 'Libreria del giorno', metodo: 'Come è fatta', privacy: 'Privacy e dati' },
     desc: 'La mappa delle librerie indipendenti, delle biblioteche e dei negozi di dischi in Italia. Da consultare, scaricare e portare nella tua app di mappe.',
     lingua: 'English', salta: 'Vai al contenuto',
     tipi: { libreria: 'Librerie indipendenti', biblioteca: 'Biblioteche', dischi: 'Negozi di dischi' },
@@ -31,7 +31,7 @@ const T = {
     vedi: 'sulla mappa', fino: 'fino al', codice: 'Codice e dati', osm: 'Dati dei luoghi © OpenStreetMap contributors, licenza ODbL, e Overture Maps Foundation',
   },
   en: {
-    voci: { mappa: 'The map', biblioteche: 'Libraries', librerie: 'Independent bookshops', progetto: 'About', contatti: 'Contact', giorno: 'Bookshop of the day', metodo: 'How it is made', privacy: 'Privacy and data' },
+    voci: { mappa: 'The map', biblioteche: 'Libraries', librerie: 'Independent bookshops', dischi: 'Records', progetto: 'About', contatti: 'Contact', giorno: 'Bookshop of the day', metodo: 'How it is made', privacy: 'Privacy and data' },
     desc: 'The map of independent bookshops, libraries and record shops in Italy. Browse it, download it, take it into your own maps app.',
     lingua: 'Italiano', salta: 'Skip to content',
     tipi: { libreria: 'Independent bookshops', biblioteca: 'Libraries', dischi: 'Record shops' },
@@ -59,7 +59,7 @@ const num = (n, l) => n.toLocaleString(l === 'it' ? 'it-IT' : 'en-GB', { useGrou
 function menu(lang, id) {
   const altra = lang === 'it' ? 'en' : 'it';
   return `<header class="testa"><a class="nome" href="${via(lang, 'mappa')}">${NOME}</a>
-<nav aria-label="${lang === 'it' ? 'Principale' : 'Main'}">${['mappa', 'biblioteche', 'librerie', 'progetto', 'contatti', 'giorno'].map(v => `<a${v === 'giorno' ? ' class="rosso"' : ''} href="${via(lang, v)}"${v === id ? ' aria-current="page"' : ''}>${T[lang].voci[v].replace(/ indipendenti|Independent /, '<span class="lungo">$&</span>')}</a>`).join('')}<a class="lingua" lang="${altra}" hreflang="${altra}" href="${via(altra, id)}">${T[lang].lingua}</a></nav></header>`;
+<nav aria-label="${lang === 'it' ? 'Principale' : 'Main'}">${['mappa', 'biblioteche', 'librerie', 'dischi', 'progetto', 'contatti'].map(v => `<a href="${via(lang, v)}"${v === id ? ' aria-current="page"' : ''}>${T[lang].voci[v].replace(/ indipendenti|Independent |Negozi di |^La |^Il |^The /, '<span class="lungo">$&</span>')}</a>`).join('')}<a class="lingua" lang="${altra}" hreflang="${altra}" href="${via(altra, id)}">${T[lang].lingua}</a></nav></header>`;
 }
 const voto = t => `<form class="voto" data-cosa="voto"><fieldset><legend>${t.voto}</legend><button type="submit" name="voto" value="su">${t.si}</button><button type="submit" name="voto" value="giu">${t.no}</button></fieldset><p class="esito" role="status"></p></form>`;
 const piede = (lang, d) => `<footer>${voto(T[lang])}<p><a href="${via(lang, 'metodo')}">${T[lang].voci.metodo}</a> <a href="${via(lang, 'privacy')}">${T[lang].voci.privacy}</a> <a href="${REPO}">${T[lang].codice}</a> <a href="${via(lang, 'contatti')}">${lang === 'it' ? 'Aggiungi un luogo' : 'Add a place'}</a></p>
@@ -89,7 +89,7 @@ function mappa(lang, d) {
   const conto = k => d.luoghi.filter(l => l.k === k).length;
   const regioni = [...new Set(d.luoghi.map(l => l.r))].sort((a, b) => a.localeCompare(b));
   return guscio(lang, 'mappa', `<main id="contenuto"><h1 class="nascosto">${t.desc}</h1><div id="mappa" role="region" aria-label="${t.voci.mappa}"></div>
-<div class="cerca"><label class="nascosto" for="q">${m.cerca}</label><input id="q" type="search" placeholder="${m.cerca}" autocomplete="off"><div id="risultati" aria-live="polite"></div><div id="comune" role="status" hidden></div>${d.giorno ? `<button type="button" class="giorno" data-l="${d.giorno.id}">${FORMA[d.giorno.k]}<span><small>${m.delgiorno[d.giorno.k]}</small> <b>${esc(d.giorno.n)}</b> ${esc(d.giorno.c)}</span></button>` : ''}</div>
+<div class="cerca"><label class="nascosto" for="q">${m.cerca}</label><input id="q" type="search" placeholder="${m.cerca}" autocomplete="off"><div id="risultati" aria-live="polite"></div><div id="comune" role="status" hidden></div></div>
 <div class="legenda">${Object.keys(t.tipi).map(k => `<label><input type="checkbox" name="tipo" value="${k}"${k === 'biblioteca' ? '' : ' checked'}>${FORMA[k]}<span>${t.tipi[k]}</span> <b>${num(conto(k), lang)}</b></label>${k === 'libreria' ? `<select id="genere" aria-label="${it ? 'Tipo di libreria' : 'Type of bookshop'}"><option value="">${m.tuttiGeneri}</option>${Object.entries(m.generi).map(([g, n]) => `<option value="${g}">${n} (${num(d.luoghi.filter(l => l.k === 'libreria' && (l.g || 'altro') === g).length, lang)})</option>`).join('')}</select>` : ''}`).join('')}
 <button id="apri" class="scarica" type="button">${m.scarica}</button></div>
 <article id="scheda" hidden tabindex="-1"></article>
@@ -106,7 +106,7 @@ function mappa(lang, d) {
 <h3>Apple Maps</h3><p>${it ? 'Apple Maps non permette di importare un elenco intero. Puoi aprire ogni luogo dalla sua scheda con «Apple Maps» e salvarlo in una guida. Per avere tutta la mappa su iPhone, usa il file di Google Maps qui sopra o aprilo con un’app che legge i KML, come Organic Maps.' : 'Apple Maps does not let you import a whole list. You can open any place from its card with “Apple Maps” and save it to a guide. For the full map on an iPhone, use the Google Maps file above or open it in an app that reads KML, such as Organic Maps.'}</p>
 <h3>${it ? 'Altri formati' : 'Other formats'}</h3><p class="file"><a id="dcsv" download>${it ? 'Tabella (CSV)' : 'Spreadsheet (CSV)'}</a><a id="dgeo" download>GeoJSON</a><button id="dpng" type="button">${it ? 'Immagine della vista attuale (PNG)' : 'Picture of the current view (PNG)'}</button></p>
 <p class="piccolo">${it ? 'I dati sono liberi (licenza ODbL): se li ripubblichi, cita OpenStreetMap e Overture Maps.' : 'The data is free to use (ODbL licence): if you republish it, credit OpenStreetMap and Overture Maps.'}</p></dialog>
-<script type="application/json" id="testi">${JSON.stringify({ ...m, lang, tipi: t.tipi, tipo1: t.tipo1, parteMax: PARTE, giorno: d.giorno && { id: d.giorno.id, prova: prova(lang, d, d.giorno) } }).replace(/</g, '\\u003c')}</script></main>`, 'mappa.js');
+<script type="application/json" id="testi">${JSON.stringify({ ...m, lang, tipi: t.tipi, tipo1: t.tipo1, parteMax: PARTE, giorno: d.giorno && { id: d.giorno.id, via: via(lang, 'giorno'), prova: prova(lang, d, d.giorno) } }).replace(/</g, '\\u003c')}</script></main>`, 'mappa.js');
 }
 
 function elencoEventi(lang, d, tipi, qs, id) {
@@ -179,7 +179,28 @@ function librerie(lang, d, c, qs) {
 <h2>Don’t buy it on Amazon. Buy it from them.</h2>
 <p>If you already know the title, call the bookshop or write to them: they can usually order it, and the price hardly changes. If they sell online or carry ebooks, the link is on their card. So far I have found one for ${online} bookshops. If yours is missing, <a href="/en/contact">send me the address</a>.</p>
 <p>That is what the map is for: finding them, especially when you are far from home.</p>
-<p><a class="azione" href="/en">Find a bookshop</a></p></div>`) + elencoEventi(lang, d, ['libreria', 'dischi'], qs, 'librerie'));
+<p><a class="azione" href="/en">Find a bookshop</a></p></div>`) + elencoEventi(lang, d, ['libreria'], qs, 'librerie'));
+}
+
+function dischi(lang, d, c, qs) {
+  const n = num(d.luoghi.filter(l => l.k === 'dischi').length, lang);
+  return pag(lang, 'dischi', d, 'dischi', lang === 'it' ? 'Certi dischi si trovano solo sfogliando' : 'Some records you only find by flipping through', (lang === 'it' ? `<div class="testo">
+<p class="grande">In un negozio di dischi passi le copertine una per una, finché una ti ferma. Su questa mappa ne trovi ${n}.</p>
+<p>Un’app ti propone musica simile a quella che ascolti già. Dietro un banco c’è una persona che può farti sentire tutt’altro, e dirti perché.</p>
+<h2>Perché i negozi di dischi</h2>
+<p>Chi tiene un negozio di dischi decide che cosa vale lo spazio di uno scaffale: la ristampa, il gruppo della città, il disco usato che qualcuno ha appena portato via da una casa da svuotare. Molta di questa musica in streaming non c’è, e se nessuno la rimette in giro si perde.</p>
+<p>Somigliano alle librerie indipendenti più di quanto sembri. Margini stretti, molta pazienza, qualche concerto tra gli scaffali. Capita che siano lo stesso posto: libri da una parte, vinili dall’altra.</p>
+<h2>Ne mancano ancora</h2>
+<p>I negozi di dischi sono i più difficili da trovare. Nelle fonti aperte finiscono tra i negozi di strumenti, le videoteche, i bar. Se il tuo non c’è, <a href="/contatti">dimmi come si chiama e dov’è</a>: per me è l’aiuto più utile.</p>
+<p><a class="azione" href="/">Trova un negozio di dischi</a></p></div>` : `<div class="testo">
+<p class="grande">In a record shop you go through the sleeves one by one, until one stops you. This map shows ${n} of them.</p>
+<p>An app suggests music that sounds like what you already play. Behind a counter there is a person who can play you something else entirely, and tell you why.</p>
+<h2>Why record shops</h2>
+<p>Whoever runs a record shop decides what deserves space on a shelf: the reissue, the local band, the used record somebody just carried out of a house being cleared. Much of this music is not on streaming services, and if nobody passes it on, it is lost.</p>
+<p>They are closer to independent bookshops than they look. Thin margins, a lot of patience, the odd gig between the shelves. Sometimes they are the same place: books on one side, vinyl on the other.</p>
+<h2>Some are still missing</h2>
+<p>Record shops are the hardest places to find. In open data they end up among instrument shops, video rentals and bars. If yours is not here, <a href="/en/contact">tell me its name and where it is</a>: that is the most useful help I can get.</p>
+<p><a class="azione" href="/en">Find a record shop</a></p></div>`) + elencoEventi(lang, d, ['dischi'], qs, 'dischi'));
 }
 
 function progetto(lang, d, conta) {
@@ -233,8 +254,8 @@ function metodo(lang, d) {
 <p class="grande">Ogni scelta qui dentro esclude qualcosa. Queste sono le mie, così puoi non essere d’accordo.</p>
 <h2>Che cosa vuol dire indipendente</h2><p>Tolgo le librerie che portano il nome di una catena o di un franchising: Feltrinelli, Mondadori, Giunti al Punto, Ubik, Libraccio, Librerie.coop e altre. Alcune librerie in franchising appartengono a chi ci lavora e sono molto legate alla loro città. La regola resta comunque sul nome, perché è l’unica che riesco ad applicare a tutti allo stesso modo.</p>
 <p>Fumetterie, librerie dell’usato, scolastiche e religiose ci sono, e sulla mappa si possono filtrare per tipo. Le librerie di una diocesi o di un convento contano come indipendenti; le reti nazionali Paoline e San Paolo no. Edicole, tabaccherie e negozi dei musei no, quando si riconoscono dal nome. Qualche errore resta: se lo vedi, <a href="/contatti">segnalalo</a>.</p>
-<h2>Da dove vengono i luoghi</h2><p>Da <a href="https://www.openstreetmap.org">OpenStreetMap</a>, la mappa libera scritta da volontari, e da <a href="https://overturemaps.org">Overture Maps</a>, una raccolta aperta che unisce dati di più aziende. Se un posto manca, <a href="/contatti">dimmelo</a> o aggiungilo su OpenStreetMap: servirà a tutti.</p>
-<h2>Come capisco se una libreria è ancora aperta</h2><p>Confronto le due fonti. Una libreria resta sulla mappa se Overture la dà per esistente con buona probabilità, oppure se qualcuno ha aggiornato la sua scheda su OpenStreetMap da poco. Se risulta chiusa, o se non trovo segni recenti, la tolgo. Al momento ne tengo da parte ${num(d.daVerificare.filter(l => l.k === 'libreria').length, lang)}: alcune saranno aperte e le rimetterò quando ne avrò conferma.</p>
+<h2>Da dove vengono i luoghi</h2><p>Da <a href="https://www.openstreetmap.org">OpenStreetMap</a>, la mappa libera scritta da volontari, e da <a href="https://overturemaps.org">Overture Maps</a>, una raccolta aperta che unisce dati di più aziende. Per le librerie guardo anche l’<a href="https://biblioteche.cultura.gov.it/it/Attivita/Albo-librerie-di-qualita/">Albo delle librerie di qualità</a> del Ministero della cultura. Se un posto manca, <a href="/contatti">dimmelo</a> o aggiungilo su OpenStreetMap: servirà a tutti.</p>
+<h2>Come capisco se una libreria è ancora aperta</h2><p>Confronto le due fonti. Una libreria resta sulla mappa se Overture la dà per esistente con buona probabilità, oppure se qualcuno ha aggiornato la sua scheda su OpenStreetMap da poco. Quando il nome non basta, guardo il suo sito: deve presentarsi come libreria o negozio di dischi e, nei casi dubbi, nominare l’anno in corso. Se risulta chiusa, o se non trovo segni recenti, la tolgo. Al momento ne tengo da parte ${num(d.daVerificare.filter(l => l.k === 'libreria').length, lang)}: alcune saranno aperte e le rimetterò quando ne avrò conferma.</p>
 <p>Nessuna fonte è certa. Su ogni scheda c’è «Ha chiuso? Segnalalo»: è il controllo migliore che ci sia.</p>
 <p>In più c’è la <a href="/libreria-del-giorno">libreria del giorno</a>, scelta con un’idea o, se manca l’idea, a caso. Provo a guardarla di persona in un paio di minuti. Accanto trovi scritto se il controllo è automatico o fatto a mano.</p>
 <p>Per le biblioteche escludo quelle segnate come private. Alcune di università, istituti o diocesi hanno però accesso limitato: conviene controllare prima di andare.</p>
@@ -247,8 +268,8 @@ function metodo(lang, d) {
 <p class="grande">Every choice in here leaves something out. These are mine, so that you can disagree.</p>
 <h2>What independent means</h2><p>I remove bookshops that carry the name of a chain or franchise: Feltrinelli, Mondadori, Giunti al Punto, Ubik, Libraccio, Librerie.coop and others. Some franchise shops belong to the people who work there and are deeply part of their town. The rule still goes by name, because it is the only one I can apply to everyone in the same way.</p>
 <p>Comic shops, second-hand, school and religious bookshops are in, and you can filter them by type on the map. A bookshop run by a diocese or a convent counts as independent; the national Paoline and San Paolo networks do not. Newsstands, tobacconists and museum shops are out, when the name gives them away. Some mistakes remain: if you see one, <a href="/en/contact">tell me</a>.</p>
-<h2>Where the places come from</h2><p>From <a href="https://www.openstreetmap.org">OpenStreetMap</a>, the free map written by volunteers, and from <a href="https://overturemaps.org">Overture Maps</a>, an open collection that combines data from several companies. If a place is missing, <a href="/en/contact">tell me</a> or add it to OpenStreetMap, where everyone benefits.</p>
-<h2>How I tell whether a bookshop is still open</h2><p>I compare the two sources. A bookshop stays on the map if Overture considers it likely to exist, or if someone recently updated its entry on OpenStreetMap. If it is listed as closed, or I find no recent sign of it, I take it off. Right now I am holding back ${num(d.daVerificare.filter(l => l.k === 'libreria').length, lang)}: some of them will be open, and I will put them back once I have confirmation.</p>
+<h2>Where the places come from</h2><p>From <a href="https://www.openstreetmap.org">OpenStreetMap</a>, the free map written by volunteers, and from <a href="https://overturemaps.org">Overture Maps</a>, an open collection that combines data from several companies. For bookshops I also check the Ministry of Culture’s <a href="https://biblioteche.cultura.gov.it/it/Attivita/Albo-librerie-di-qualita/">register of quality bookshops</a>. If a place is missing, <a href="/en/contact">tell me</a> or add it to OpenStreetMap, where everyone benefits.</p>
+<h2>How I tell whether a bookshop is still open</h2><p>I compare the two sources. A bookshop stays on the map if Overture considers it likely to exist, or if someone recently updated its entry on OpenStreetMap. When the name is not enough, I look at its website: it has to present itself as a bookshop or record shop and, in doubtful cases, mention the current year. If it is listed as closed, or I find no recent sign of it, I take it off. Right now I am holding back ${num(d.daVerificare.filter(l => l.k === 'libreria').length, lang)}: some of them will be open, and I will put them back once I have confirmation.</p>
 <p>No source is certain. Every card has “Has it closed? Tell me”, and that is the best check there is.</p>
 <p>There is also the <a href="/en/bookshop-of-the-day">bookshop of the day</a>, picked with an idea in mind or, without one, at random. I try to look at it myself for a couple of minutes. Next to it you can read whether the check was automatic or done by hand.</p>
 <p>I leave out libraries marked as private. Some university, institute or diocesan libraries still have limited access, so check before you go.</p>
@@ -286,17 +307,18 @@ function privacy(lang, d) {
 
 // Casella privata: in alto il luogo di oggi e dei prossimi giorni da controllare, sotto i messaggi.
 const PROVE = { aperta: 'è aperta', chiusa: 'ha chiuso', annulla: 'annulla' };
-function postaHtml(messaggi, giorni, d, tutti) {
+function postaHtml(messaggi, giorni, d, tutti, forse) {
   const bottoni = (id, v) => `<form method="post"><input type="hidden" name="id" value="${esc(id)}">${v.map(e => `<button name="esito" value="${e}">${PROVE[e]}</button>`).join(' ')}</form>`;
   const link = l => [['mappa', `/#${l.id}`], ['sito', l.w], ['Instagram', l.ig], ['Facebook', l.fb], ['Google Maps', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${l.n}, ${l.c}`)]].filter(x => x[1]).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join(' ');
   const chiuse = tutti.filter(l => d.verifiche[l.id]?.e === 'chiusa');
   return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Posta · ${NOME}</title><link rel="stylesheet" href="/stile.css"></head><body class="posta"><main>
 <h1>Da controllare</h1><p>Apri il sito o i social, cerca un segno recente, poi rispondi. «Ha chiuso» toglie subito il luogo dalla mappa.</p>
 ${giorni.filter(x => x[1]).map(([g, l]) => `<article><b>${data(g, 'it', { weekday: 'long', day: 'numeric', month: 'long' })}</b>: ${esc(l.n)}, ${esc(l.c)}<p>${link(l)}</p>${d.verifiche[l.id] ? `<p>Controllata il ${data(d.verifiche[l.id].d, 'it')}</p>${bottoni(l.id, ['annulla'])}` : bottoni(l.id, ['aperta', 'chiusa'])}</article>`).join('')}
+${forse.length ? `<h1>Negozi di dischi da confermare (${forse.length})</h1><p>Li ho trovati nelle fonti aperte, senza una prova che esistano ancora. Bastano due o tre al giorno: «è aperta» li mette subito sulla mappa.</p>${forse.slice(0, 10).map(l => `<article><b>${esc(l.n)}</b>, ${[l.a, l.c].filter(Boolean).map(esc).join(', ')} (${l.p})<p>${link(l).replace(/^<a [^>]*>mappa<\/a> ?/, '')}</p>${bottoni(l.id, ['aperta', 'chiusa'])}</article>`).join('')}` : ''}
 <h1>Messaggi (${messaggi.length})</h1>${messaggi.map(m => { const l = m.cosa === 'chiuso' && d.perId.get(m.id); return `<article>${Object.entries(m).map(([k, v]) => `<div><small>${esc(k)}</small> ${esc(v)}</div>`).join('')}${l ? `<p>${link(l)}</p>${bottoni(l.id, ['aperta', 'chiusa'])}` : ''}<form method="post"><button name="via" value="${esc(m.t)}">elimina messaggio</button></form></article>`; }).join('') || '<p>Nessun messaggio.</p>'}
 ${chiuse.length ? `<h1>Tolte dalla mappa a mano</h1>${chiuse.map(l => `<article>${esc(l.n)}, ${esc(l.c)}${bottoni(l.id, ['annulla'])}</article>`).join('')}` : ''}</main></body></html>`;
 }
 
-const PAGINE = { mappa, biblioteche, librerie, progetto, contatti, giorno, metodo, privacy };
+const PAGINE = { mappa, biblioteche, librerie, dischi, progetto, contatti, giorno, metodo, privacy };
 const pagina = (p, d, conta, qs) => PAGINE[ROTTE[p][1]](ROTTE[p][0], d, conta, qs);
 module.exports = { pagina, postaHtml, ROTTE };

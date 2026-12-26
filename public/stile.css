@@ -39,13 +39,9 @@ nav .lingua { margin-left: auto; }
 #risultati button { display: flex; gap: .6rem; align-items: baseline; width: 100%; padding: .5rem .9rem; border: 0; background: none; text-align: left; line-height: 1.3; }
 #risultati button:hover, #risultati button:focus-visible { background: var(--mare); outline-offset: -3px; }
 #risultati .forma { font-size: .75em; }
-#risultati:not(:empty) ~ :is(.giorno, #comune), #comune:not([hidden]) + .giorno { display: none; }
+#risultati:not(:empty) + #comune { display: none; }
 #comune:not([hidden]) { position: relative; display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .6rem; padding: .6rem 3rem .6rem .9rem; border: 2px solid var(--riga); background: var(--mare); line-height: 1.3; }
 #comune .forma { font-size: .8em; } #comune .x { top: 0; right: 0; height: 100%; font-size: 1.5rem; }
-.giorno { display: flex; gap: .6rem; align-items: baseline; margin-top: .6rem; padding: .5rem .9rem; max-width: 100%; border: 2px solid var(--riga); background: #fff; text-align: left; line-height: 1.3; }
-.giorno:hover { background: var(--mare); }
-.giorno .forma { font-size: .8em; }
-.giorno small { display: block; }
 #risultati small { color: var(--tenue); }
 #risultati p { margin: 0; padding: .5rem .9rem; }
 .legenda { position: absolute; left: 1.25rem; bottom: 1.25rem; z-index: 2; background: #fff; border: 2px solid var(--riga); display: grid; font-size: 1rem; }
@@ -90,8 +86,8 @@ select { padding: .5rem; border: 2px solid var(--riga); background: #fff; font-w
 .apertura { position: relative; overflow: hidden; min-height: min(62vh, 36rem); display: flex; align-items: flex-end; padding: 3rem 1.25rem 2rem; background: var(--mare); border-bottom: 2px solid var(--riga); }
 .apertura h1 { position: relative; margin: 0; max-width: 13ch; font-size: clamp(2.6rem, 8.5vw, 7.5rem); line-height: .95; letter-spacing: -.04em; text-wrap: balance; }
 .apertura .forma { position: absolute; right: -4vw; bottom: -14%; width: auto; height: 125%; }
-.p-biblioteche .apertura { background: #fff; } .p-librerie .apertura { background: #fff; }
-.p-biblioteche .apertura h1, .p-librerie .apertura h1 { max-width: 11ch; }
+:is(.p-biblioteche, .p-librerie, .p-dischi) .apertura { background: #fff; }
+:is(.p-biblioteche, .p-librerie, .p-dischi) .apertura h1 { max-width: 11ch; }
 .p-progetto .apertura, .p-contatti .apertura { min-height: 22rem; }
 .p-metodo .apertura, .p-privacy .apertura { min-height: 16rem; background: #fff; }
 .testo, .eventi { max-width: 41rem; margin: 0 1.25rem 0 max(1.25rem, 25vw); padding: 2.5rem 0 1rem; }
@@ -106,7 +102,6 @@ th, td { text-align: left; padding: .45rem .6rem .45rem 0; border-bottom: 1px so
 .modulo { display: grid; gap: 1rem; padding-top: .5rem; }
 .posto { display: grid; gap: 1rem; } .posto[hidden] { display: none; }
 .chi { display: flex; flex-wrap: wrap; gap: 1.5rem; } .chi > div { flex: 1 1 16rem; } .chi img { width: 12rem; height: 15rem; object-fit: cover; border: 2px solid var(--riga); }
-nav .rosso { color: var(--libreria); font-weight: 700; }
 .p-giorno .apertura { flex-direction: column; align-items: flex-start; justify-content: flex-end; background: var(--libreria); color: #fff; } .p-giorno .apertura p { margin: 0 0 1rem; font-weight: 500; font-size: 1.3rem; } .p-giorno .apertura h1 { max-width: 16ch; font-size: clamp(2.4rem, 7vw, 6rem); overflow-wrap: anywhere; }
 .posta main { max-width: 44rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; } .posta article { border-top: 1px solid var(--riga); padding: .8rem 0; overflow-wrap: anywhere; } .posta article p { margin: .3rem 0; } .posta button { padding: .4rem .8rem; border: 2px solid var(--riga); background: #fff; }
 .modulo label { display: grid; gap: .25rem; font-weight: 500; }
@@ -133,12 +128,11 @@ footer p { margin: .8rem 0 0; } footer p:not(.piccolo) a { margin-right: 1.2rem;
   .testa { flex-wrap: wrap; gap: 0 1rem; padding-top: .4rem; }
   .testa { position: relative; }
   .nome { width: 100%; line-height: 1.5; }
-  nav { gap: .7rem; font-size: .9rem; }
+  nav { gap: .55rem; font-size: .88rem; }
   .lungo { display: none; }
   nav a:has(.lungo)::first-letter { text-transform: uppercase; }
   nav a:has(.lungo) { display: inline-block; }
   nav .lingua { position: absolute; top: .3rem; right: 1.25rem; }
-  nav .rosso { position: absolute; top: .3rem; right: 5.4rem; }
   .testo, .eventi { margin-inline: 1.25rem; }
   .testo .grande { font-size: 1.35rem; }
   .apertura { min-height: 24rem; } .apertura .forma { height: 80%; bottom: auto; top: -8%; right: -12vw; }

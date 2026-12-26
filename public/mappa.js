@@ -172,7 +172,7 @@ function apri(id, vola = true) {
   const s = $('#scheda');
   s.style.setProperty('--c', `var(--${l.k})`);
   s.innerHTML = `<button class="x" aria-label="${T.chiudi}">×</button><h2>${esc(l.n)}</h2><p>${T.tipo1[l.k]}${l.g ? `, ${T.generi[l.g].toLowerCase()}` : l.u ? `. ${T.usato}` : ''}</p><p>${l.a ? esc(l.a) + '<br>' : ''}<a href="#citta=${encodeURIComponent(chiave(l))}" title="${T.tuttaCitta}">${esc(chiave(l))}</a></p>`
-    + (T.giorno?.id === l.id ? `<p><b>${T.delgiorno[l.k]}.</b> ${esc(T.giorno.prova)}</p>` : '')
+    + (T.giorno?.id === l.id ? `<p><a href="${T.giorno.via}"><b>${T.delgiorno[l.k]}</b></a>. ${esc(T.giorno.prova)}</p>` : '')
     + (link.length ? `<p class="link">${link.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</p>` : '')
     + (l.o ? `<p><b>${T.orari}</b><br>${esc(orari(l.o)).replace(/\n/g, '<br>')}</p>` : '')
     + `<p class="link"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${T.maps}</a><a href="https://maps.apple.com/?ll=${l.y},${l.x}&q=${encodeURIComponent(l.n)}" target="_blank" rel="noopener">${T.apple}</a></p><p class="piccolo">${T.nota}</p><button type="button" class="chiuso">${T.chiuso}</button>`;
@@ -205,7 +205,6 @@ function cerca() {
     scegli(b.dataset.c); $('#q').blur();
   };
 }
-$('.giorno')?.addEventListener('click', e => apri(e.currentTarget.dataset.l));
 $('#q').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(cerca, 120); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(attesa); cerca(); $('#risultati button')?.click(); } });
 

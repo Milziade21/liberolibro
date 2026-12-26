@@ -45,8 +45,8 @@ const T = {
 
 // Testi usati da mappa.js nel browser
 const TM = {
-  it: { cerca: 'Cerca una città o un nome', nulla: 'Nessun risultato', scarica: 'Scarica la mappa', chiudi: 'Chiudi', sito: 'Sito', ebook: 'Ebook', negozio: 'Negozio online', delgiorno: { libreria: 'Libreria del giorno', biblioteca: 'Biblioteca del giorno', dischi: 'Negozio di dischi del giorno' }, orari: 'Orari', maps: 'Google Maps', apple: 'Apple Maps', nota: 'Dati da fonti aperte: verifica gli orari prima di andare.', usato: 'Anche usato', luoghi: 'luoghi', tuttiGeneri: 'Tutti i tipi', chiuso: 'Ha chiuso? Segnalalo', generi: { altro: 'Generali', ragazzi: 'Per bambini e ragazzi', fumetti: 'Fumetti', usato: 'Usato e antiquariato', scuola: 'Scuola e università', religiose: 'Religiose' }, parte: 'parte', vuoto: 'Scegli almeno una categoria.', errore: 'La mappa non si è caricata. Puoi comunque cercare un luogo qui sopra o scaricare l’elenco.' },
-  en: { cerca: 'Search a town or a name', nulla: 'No results', scarica: 'Download the map', chiudi: 'Close', sito: 'Website', ebook: 'Ebooks', negozio: 'Online shop', delgiorno: { libreria: 'Bookshop of the day', biblioteca: 'Library of the day', dischi: 'Record shop of the day' }, orari: 'Opening hours', maps: 'Google Maps', apple: 'Apple Maps', nota: 'Data from open sources: check opening hours before you go.', usato: 'Second-hand too', luoghi: 'places', tuttiGeneri: 'All types', chiuso: 'Has it closed? Tell me', generi: { altro: 'General', ragazzi: 'For children', fumetti: 'Comics', usato: 'Second-hand and antiquarian', scuola: 'School and university', religiose: 'Religious' }, parte: 'part', vuoto: 'Pick at least one category.', errore: 'The map did not load. You can still search for a place above or download the list.' },
+  it: { cerca: 'Cerca una città o un nome', nulla: 'Nessun risultato', tuttaCitta: 'Vedi tutti i luoghi di questa città', scarica: 'Scarica la mappa', chiudi: 'Chiudi', sito: 'Sito', ebook: 'Ebook', negozio: 'Negozio online', delgiorno: { libreria: 'Libreria del giorno', biblioteca: 'Biblioteca del giorno', dischi: 'Negozio di dischi del giorno' }, orari: 'Orari', maps: 'Google Maps', apple: 'Apple Maps', nota: 'Dati da fonti aperte: verifica gli orari prima di andare.', usato: 'Anche usato', luoghi: 'luoghi', tuttiGeneri: 'Tutti i tipi', chiuso: 'Ha chiuso? Segnalalo', generi: { altro: 'Generali', ragazzi: 'Per bambini e ragazzi', fumetti: 'Fumetti', usato: 'Usato e antiquariato', scuola: 'Scuola e università', religiose: 'Religiose' }, parte: 'parte', vuoto: 'Scegli almeno una categoria.', errore: 'La mappa non si è caricata. Puoi comunque cercare un luogo qui sopra o scaricare l’elenco.' },
+  en: { cerca: 'Search a town or a name', nulla: 'No results', tuttaCitta: 'See every place in this town', scarica: 'Download the map', chiudi: 'Close', sito: 'Website', ebook: 'Ebooks', negozio: 'Online shop', delgiorno: { libreria: 'Bookshop of the day', biblioteca: 'Library of the day', dischi: 'Record shop of the day' }, orari: 'Opening hours', maps: 'Google Maps', apple: 'Apple Maps', nota: 'Data from open sources: check opening hours before you go.', usato: 'Second-hand too', luoghi: 'places', tuttiGeneri: 'All types', chiuso: 'Has it closed? Tell me', generi: { altro: 'General', ragazzi: 'For children', fumetti: 'Comics', usato: 'Second-hand and antiquarian', scuola: 'School and university', religiose: 'Religious' }, parte: 'part', vuoto: 'Pick at least one category.', errore: 'The map did not load. You can still search for a place above or download the list.' },
 };
 
 const FORMA = {
@@ -64,6 +64,7 @@ function menu(lang, id) {
 const voto = t => `<form class="voto" data-cosa="voto"><fieldset><legend>${t.voto}</legend><button type="submit" name="voto" value="su">${t.si}</button><button type="submit" name="voto" value="giu">${t.no}</button></fieldset><p class="esito" role="status"></p></form>`;
 const piede = (lang, d) => `<footer>${voto(T[lang])}<p><a href="${via(lang, 'metodo')}">${T[lang].voci.metodo}</a> <a href="${via(lang, 'privacy')}">${T[lang].voci.privacy}</a> <a href="${REPO}">${T[lang].codice}</a> <a href="${via(lang, 'contatti')}">${lang === 'it' ? 'Aggiungi un luogo' : 'Add a place'}</a></p>
 <p class="piccolo"><a href="https://www.openstreetmap.org/copyright">${T[lang].osm}</a>. ${lang === 'it' ? 'Ultimo aggiornamento' : 'Last updated'}: ${data(d.aggiornato.data, lang)}.</p></footer>`;
+const citta = (lang, l) => `<a href="${via(lang, 'mappa')}#citta=${encodeURIComponent(`${l.c} (${l.p})`)}">${esc(l.c)}</a>`;
 const data = (s, lang, o = { day: 'numeric', month: 'long', year: 'numeric' }) => new Date(s + 'T12:00:00Z').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { ...o, timeZone: 'UTC' });
 
 function guscio(lang, id, corpo, script = 'moduli.js') {
@@ -88,7 +89,7 @@ function mappa(lang, d) {
   const conto = k => d.luoghi.filter(l => l.k === k).length;
   const regioni = [...new Set(d.luoghi.map(l => l.r))].sort((a, b) => a.localeCompare(b));
   return guscio(lang, 'mappa', `<main id="contenuto"><h1 class="nascosto">${t.desc}</h1><div id="mappa" role="region" aria-label="${t.voci.mappa}"></div>
-<div class="cerca"><label class="nascosto" for="q">${m.cerca}</label><input id="q" type="search" placeholder="${m.cerca}" autocomplete="off"><div id="risultati" aria-live="polite"></div>${d.giorno ? `<button type="button" class="giorno" data-l="${d.giorno.id}">${FORMA[d.giorno.k]}<span><small>${m.delgiorno[d.giorno.k]}</small> <b>${esc(d.giorno.n)}</b> ${esc(d.giorno.c)}</span></button>` : ''}</div>
+<div class="cerca"><label class="nascosto" for="q">${m.cerca}</label><input id="q" type="search" placeholder="${m.cerca}" autocomplete="off"><div id="risultati" aria-live="polite"></div><div id="comune" role="status" hidden></div>${d.giorno ? `<button type="button" class="giorno" data-l="${d.giorno.id}">${FORMA[d.giorno.k]}<span><small>${m.delgiorno[d.giorno.k]}</small> <b>${esc(d.giorno.n)}</b> ${esc(d.giorno.c)}</span></button>` : ''}</div>
 <div class="legenda">${Object.keys(t.tipi).map(k => `<label><input type="checkbox" name="tipo" value="${k}"${k === 'biblioteca' ? '' : ' checked'}>${FORMA[k]}<span>${t.tipi[k]}</span> <b>${num(conto(k), lang)}</b></label>${k === 'libreria' ? `<select id="genere" aria-label="${it ? 'Tipo di libreria' : 'Type of bookshop'}"><option value="">${m.tuttiGeneri}</option>${Object.entries(m.generi).map(([g, n]) => `<option value="${g}">${n} (${num(d.luoghi.filter(l => l.k === 'libreria' && (l.g || 'altro') === g).length, lang)})</option>`).join('')}</select>` : ''}`).join('')}
 <button id="apri" class="scarica" type="button">${m.scarica}</button></div>
 <article id="scheda" hidden tabindex="-1"></article>
@@ -105,7 +106,7 @@ function mappa(lang, d) {
 <h3>Apple Maps</h3><p>${it ? 'Apple Maps non permette di importare un elenco intero. Puoi aprire ogni luogo dalla sua scheda con «Apple Maps» e salvarlo in una guida. Per avere tutta la mappa su iPhone, usa il file di Google Maps qui sopra o aprilo con un’app che legge i KML, come Organic Maps.' : 'Apple Maps does not let you import a whole list. You can open any place from its card with “Apple Maps” and save it to a guide. For the full map on an iPhone, use the Google Maps file above or open it in an app that reads KML, such as Organic Maps.'}</p>
 <h3>${it ? 'Altri formati' : 'Other formats'}</h3><p class="file"><a id="dcsv" download>${it ? 'Tabella (CSV)' : 'Spreadsheet (CSV)'}</a><a id="dgeo" download>GeoJSON</a><button id="dpng" type="button">${it ? 'Immagine della vista attuale (PNG)' : 'Picture of the current view (PNG)'}</button></p>
 <p class="piccolo">${it ? 'I dati sono liberi (licenza ODbL): se li ripubblichi, cita OpenStreetMap e Overture Maps.' : 'The data is free to use (ODbL licence): if you republish it, credit OpenStreetMap and Overture Maps.'}</p></dialog>
-<script type="application/json" id="testi">${JSON.stringify({ ...m, lang, tipo1: t.tipo1, parteMax: PARTE, giorno: d.giorno && { id: d.giorno.id, prova: prova(lang, d, d.giorno) } }).replace(/</g, '\\u003c')}</script></main>`, 'mappa.js');
+<script type="application/json" id="testi">${JSON.stringify({ ...m, lang, tipi: t.tipi, tipo1: t.tipo1, parteMax: PARTE, giorno: d.giorno && { id: d.giorno.id, prova: prova(lang, d, d.giorno) } }).replace(/</g, '\\u003c')}</script></main>`, 'mappa.js');
 }
 
 function elencoEventi(lang, d, tipi, qs, id) {
@@ -117,7 +118,7 @@ function elencoEventi(lang, d, tipi, qs, id) {
   let mese = '';
   return `<section class="eventi" id="${lang === 'it' ? 'eventi' : 'events'}"><h2>${t.eventi}</h2><form method="get" action="${via(lang, id)}#${lang === 'it' ? 'eventi' : 'events'}"><label>${t.regione} <select name="regione"><option value="">${t.tutta}</option>${regioni.map(r => `<option${r === reg ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label><button>${t.filtra}</button></form>
 ${sel.length ? sel.map(e => { const l = d.perId.get(e.l), g = e.d < oggi ? oggi : e.d, me = data(g, lang, { month: 'long', year: 'numeric' }), testa = me !== mese ? `${mese ? '</ul>' : ''}<h3>${me}</h3><ul>` : ''; mese = me;
-    return `${testa}<li><time datetime="${e.d}${e.h ? 'T' + e.h : ''}"><b>${+e.d.slice(8)}</b> ${data(e.d, lang, e.d.slice(0, 7) === g.slice(0, 7) ? { weekday: 'short' } : { month: 'short' })}${e.h ? ' ' + e.h : ''}</time><div><a href="${esc(e.w)}" rel="noopener">${esc(e.n)}</a>${e.f ? ` <span>${t.fino} ${data(e.f, lang, { day: 'numeric', month: 'long' })}</span>` : ''}<p>${esc(l.n)}, ${esc(l.c)} · <a href="${via(lang, 'mappa')}#${l.id}">${t.vedi}</a></p></div></li>`; }).join('') + '</ul>' : `<p>${t.nessuno}</p>`}
+    return `${testa}<li><time datetime="${e.d}${e.h ? 'T' + e.h : ''}"><b>${+e.d.slice(8)}</b> ${data(e.d, lang, e.d.slice(0, 7) === g.slice(0, 7) ? { weekday: 'short' } : { month: 'short' })}${e.h ? ' ' + e.h : ''}</time><div><a href="${esc(e.w)}" rel="noopener">${esc(e.n)}</a>${e.f ? ` <span>${t.fino} ${data(e.f, lang, { day: 'numeric', month: 'long' })}</span>` : ''}<p>${esc(l.n)}, ${citta(lang, l)} · <a href="${via(lang, 'mappa')}#${l.id}">${t.vedi}</a></p></div></li>`; }).join('') + '</ul>' : `<p>${t.nessuno}</p>`}
 <p class="piccolo">${t.fonteEv}</p></section>`;
 }
 
@@ -145,11 +146,11 @@ function biblioteche(lang, d, c, qs) {
 // Il testo del giorno viene da data/giorni.json; senza programma si mostra la libreria pescata a caso.
 function giorno(lang, d) {
   const l = d.giorno, it = lang === 'it', g = oggi(), breve = x => data(x, lang, { day: 'numeric', month: 'long' });
-  const p = d.programma[g]?.id === l.id && d.programma[g][lang], nome = x => `<a href="${via(lang, 'mappa')}#${x.id}">${esc(x.n)}</a>, ${esc(x.c)}`;
+  const p = d.programma[g]?.id === l.id && d.programma[g][lang], nome = x => `<a href="${via(lang, 'mappa')}#${x.id}">${esc(x.n)}</a>, ${citta(lang, x)}`;
   const passati = Object.keys(d.programma).filter(x => x < g && d.perId.has(d.programma[x].id)).sort().reverse().slice(0, 30);
   const viste = Object.entries(d.verifiche).filter(([id, v]) => v.e === 'aperta' && d.perId.has(id)).sort((a, b) => b[1].d.localeCompare(a[1].d)).slice(0, 10);
   return guscio(lang, 'giorno', `<main id="contenuto"><div class="apertura"><p>${TM[lang].delgiorno[l.k]}, ${breve(g)}</p><h1>${esc(p ? p.titolo : l.n)}</h1></div><div class="testo">
-<p class="grande">${p ? `${esc(l.n)}, ` : ''}${l.a ? esc(l.a) + ', ' : ''}${esc(l.c)} (${l.p})</p>
+<p class="grande">${p ? `${esc(l.n)}, ` : ''}${l.a ? esc(l.a) + ', ' : ''}${citta(lang, l)} (${l.p})</p>
 ${p ? p.testo.split('\n\n').map(x => `<p>${esc(x)}</p>`).join('') : `<p>${it ? 'Oggi ha scelto il caso, tra le librerie della mappa.' : 'Today it was picked at random from the bookshops on the map.'}</p>`}
 <p>${prova(lang, d, l)}</p>
 <p><a class="azione" href="${via(lang, 'mappa')}#${l.id}">${it ? 'Vedila sulla mappa' : 'See it on the map'}</a></p>

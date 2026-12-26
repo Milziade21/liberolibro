@@ -39,7 +39,9 @@ nav .lingua { margin-left: auto; }
 #risultati button { display: flex; gap: .6rem; align-items: baseline; width: 100%; padding: .5rem .9rem; border: 0; background: none; text-align: left; line-height: 1.3; }
 #risultati button:hover, #risultati button:focus-visible { background: var(--mare); outline-offset: -3px; }
 #risultati .forma { font-size: .75em; }
-#risultati:not(:empty) + .giorno { display: none; }
+#risultati:not(:empty) ~ :is(.giorno, #comune), #comune:not([hidden]) + .giorno { display: none; }
+#comune:not([hidden]) { position: relative; display: flex; flex-wrap: wrap; gap: 0 1rem; margin-top: .6rem; padding: .6rem 3rem .6rem .9rem; border: 2px solid var(--riga); background: var(--mare); line-height: 1.3; }
+#comune .forma { font-size: .8em; } #comune .x { top: 0; right: 0; height: 100%; font-size: 1.5rem; }
 .giorno { display: flex; gap: .6rem; align-items: baseline; margin-top: .6rem; padding: .5rem .9rem; max-width: 100%; border: 2px solid var(--riga); background: #fff; text-align: left; line-height: 1.3; }
 .giorno:hover { background: var(--mare); }
 .giorno .forma { font-size: .8em; }

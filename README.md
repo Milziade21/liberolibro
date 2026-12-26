@@ -4,7 +4,7 @@
 
 *A map of independent bookshops, libraries and record shops in Italy. In Italian and English, with no ads, no sign-up and no star ratings. [English below](#in-english).*
 
-- **Una mappa in 3D** con ricerca e filtri. Le biblioteche si accendono con un clic.
+- **Una mappa in 3D** con ricerca e filtri. Scegli una città e la mappa ci va, con i suoi luoghi in evidenza. Le biblioteche si accendono con un clic.
 - **La libreria del giorno**: una al giorno, scelta con un'idea strana o a caso, con scritto come è stata controllata.
 - **Non comprarlo su Amazon, compralo da loro**: quando esistono, sulla scheda ci sono i link agli ebook e al negozio online della libreria.
 - **Da portare via**: file per Google My Maps (KML), tabella (CSV), GeoJSON, immagine.

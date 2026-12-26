@@ -1,0 +1,22 @@
+# Aggiorna luoghi ed eventi due volte a settimana. Il lavoro pesante si fa qui, mai su Railway, che ripubblica soltanto il sito a ogni commit.
+name: Aggiorna i dati
+on:
+  schedule: [{ cron: '17 4 * * 1,4' }]
+  workflow_dispatch:
+permissions: { contents: write }
+jobs:
+  aggiorna:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node collect.js --osm
+      - run: pip install duckdb && python3 overture.py
+      - run: node collect.js --cache
+      - run: node controllo.js
+      - run: |
+          git config user.name "aggiornamento automatico"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data && (git diff --cached --quiet || (git commit -m "Aggiorna i dati" && git push))

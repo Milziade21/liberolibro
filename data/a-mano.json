@@ -1,0 +1,24 @@
+{
+  "rimossi": [
+    "n4675178810"
+  ],
+  "confermati": [],
+  "senzaEventi": [
+    "n4895862731"
+  ],
+  "correzioni": {},
+  "aggiunti": [
+    {
+      "id": "m1",
+      "k": "libreria",
+      "n": "Libreria Tuba",
+      "c": "Roma",
+      "p": "RM",
+      "r": "Lazio",
+      "a": "Via del Pigneto 39a",
+      "y": 41.8898,
+      "x": 12.5236,
+      "w": "https://www.tubalibreria.it"
+    }
+  ]
+}

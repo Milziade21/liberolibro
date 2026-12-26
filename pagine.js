@@ -1,0 +1,292 @@
+// Tutte le pagine e tutti i testi, in italiano e in inglese. Un solo posto da modificare.
+const fs = require('fs'), path = require('path');
+const { PARTE } = require('./esporta.js');
+const { oggi } = require('./giorno.js');
+const FOTO = fs.existsSync(path.join(__dirname, 'public/gabriel.jpg')); // metti qui la foto: compare da sola in fondo a «Il progetto»
+const NOME = 'LiberoLibro';
+const REPO = 'https://github.com/Milziade21/liberolibro';
+const SITO = (process.env.SITO || '').replace(/\/$/, '');
+const PROFILI = [ // aggiungi qui Instagram: ['Instagram', 'https://www.instagram.com/...']
+  ['LinkedIn', 'https://www.linkedin.com/in/gabriel-rossi-/'],
+  ['Substack: Aria Fritta', 'https://ariafritta.substack.com'],
+];
+
+const ROTTE = {
+  '/': ['it', 'mappa'], '/biblioteche': ['it', 'biblioteche'], '/librerie': ['it', 'librerie'], '/progetto': ['it', 'progetto'], '/contatti': ['it', 'contatti'], '/metodo': ['it', 'metodo'], '/privacy': ['it', 'privacy'],
+  '/en': ['en', 'mappa'], '/en/libraries': ['en', 'biblioteche'], '/en/bookshops': ['en', 'librerie'], '/en/about': ['en', 'progetto'], '/en/contact': ['en', 'contatti'], '/en/method': ['en', 'metodo'], '/en/privacy': ['en', 'privacy'],
+};
+const via = (lang, id) => Object.keys(ROTTE).find(k => ROTTE[k][0] === lang && ROTTE[k][1] === id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+const T = {
+  it: {
+    voci: { mappa: 'La mappa', biblioteche: 'Biblioteche', librerie: 'Librerie indipendenti', progetto: 'Il progetto', contatti: 'Contatti', metodo: 'Come è fatta', privacy: 'Privacy e dati' },
+    desc: 'La mappa delle librerie indipendenti, delle biblioteche e dei negozi di dischi in Italia. Da consultare, scaricare e portare nella tua app di mappe.',
+    lingua: 'English', salta: 'Vai al contenuto',
+    tipi: { libreria: 'Librerie indipendenti', biblioteca: 'Biblioteche', dischi: 'Negozi di dischi' },
+    tipo1: { libreria: 'Libreria indipendente', biblioteca: 'Biblioteca', dischi: 'Negozio di dischi' },
+    voto: 'Ti è utile?', si: 'Sì', no: 'No', votoTesto: 'Vuoi dirmi perché? (facoltativo, lo leggo solo io)', invia: 'Invia', grazie: 'Grazie, ricevuto.', errore: 'Non ha funzionato. Riprova tra poco.',
+    eventi: 'Prossimi appuntamenti', regione: 'Regione', tutta: 'Tutta Italia', filtra: 'Mostra', nessuno: 'Nessun appuntamento trovato per questa scelta.',
+    fonteEv: 'Le date arrivano dai siti dei luoghi e possono cambiare: prima di partire, apri il link. Chi pubblica gli eventi solo sui social qui non compare.',
+    vedi: 'sulla mappa', fino: 'fino al', codice: 'Codice e dati', osm: 'Dati dei luoghi © OpenStreetMap contributors, licenza ODbL, e Overture Maps Foundation',
+  },
+  en: {
+    voci: { mappa: 'The map', biblioteche: 'Libraries', librerie: 'Independent bookshops', progetto: 'About', contatti: 'Contact', metodo: 'How it is made', privacy: 'Privacy and data' },
+    desc: 'The map of independent bookshops, libraries and record shops in Italy. Browse it, download it, take it into your own maps app.',
+    lingua: 'Italiano', salta: 'Skip to content',
+    tipi: { libreria: 'Independent bookshops', biblioteca: 'Libraries', dischi: 'Record shops' },
+    tipo1: { libreria: 'Independent bookshop', biblioteca: 'Library', dischi: 'Record shop' },
+    voto: 'Is this useful?', si: 'Yes', no: 'No', votoTesto: 'Want to tell me why? (optional, only I read it)', invia: 'Send', grazie: 'Thank you, received.', errore: 'That did not work. Please try again shortly.',
+    eventi: 'Coming up', regione: 'Region', tutta: 'All of Italy', filtra: 'Show', nessuno: 'No events found for this choice.',
+    fonteEv: 'Dates come from the venues’ own websites and may change, so open the link before you travel. Places that announce events only on social media do not appear here. Titles are in the original language.',
+    vedi: 'on the map', fino: 'until', codice: 'Code and data', osm: 'Place data © OpenStreetMap contributors, ODbL licence, and Overture Maps Foundation',
+  },
+};
+
+// Testi usati da mappa.js nel browser
+const TM = {
+  it: { cerca: 'Cerca una città o un nome', nulla: 'Nessun risultato', scarica: 'Scarica la mappa', chiudi: 'Chiudi', sito: 'Sito', ebook: 'Ebook', negozio: 'Negozio online', delgiorno: { libreria: 'Libreria del giorno', biblioteca: 'Biblioteca del giorno', dischi: 'Negozio di dischi del giorno' }, orari: 'Orari', maps: 'Google Maps', apple: 'Apple Maps', nota: 'Dati da fonti aperte: verifica gli orari prima di andare.', usato: 'Anche usato', luoghi: 'luoghi', tuttiGeneri: 'Tutti i tipi', chiuso: 'Ha chiuso? Segnalalo', generi: { altro: 'Generali', ragazzi: 'Per bambini e ragazzi', fumetti: 'Fumetti', usato: 'Usato e antiquariato', scuola: 'Scuola e università', religiose: 'Religiose' }, parte: 'parte', vuoto: 'Scegli almeno una categoria.', errore: 'La mappa non si è caricata. Puoi comunque cercare un luogo qui sopra o scaricare l’elenco.' },
+  en: { cerca: 'Search a town or a name', nulla: 'No results', scarica: 'Download the map', chiudi: 'Close', sito: 'Website', ebook: 'Ebooks', negozio: 'Online shop', delgiorno: { libreria: 'Bookshop of the day', biblioteca: 'Library of the day', dischi: 'Record shop of the day' }, orari: 'Opening hours', maps: 'Google Maps', apple: 'Apple Maps', nota: 'Data from open sources: check opening hours before you go.', usato: 'Second-hand too', luoghi: 'places', tuttiGeneri: 'All types', chiuso: 'Has it closed? Tell me', generi: { altro: 'General', ragazzi: 'For children', fumetti: 'Comics', usato: 'Second-hand and antiquarian', scuola: 'School and university', religiose: 'Religious' }, parte: 'part', vuoto: 'Pick at least one category.', errore: 'The map did not load. You can still search for a place above or download the list.' },
+};
+
+const FORMA = {
+  libreria: '<svg class="forma" viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="2" width="16" height="16" fill="var(--libreria)"/></svg>',
+  biblioteca: '<svg class="forma" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 1.5 19 18H1z" fill="var(--biblioteca)"/></svg>',
+  dischi: '<svg class="forma" viewBox="0 0 20 20" aria-hidden="true"><path fill-rule="evenodd" d="M10 1a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 7a2 2 0 1 1 0 4 2 2 0 0 1 0-4z" fill="var(--dischi)"/></svg>',
+};
+const num = (n, l) => n.toLocaleString(l === 'it' ? 'it-IT' : 'en-GB', { useGrouping: 'always' });
+
+function menu(lang, id) {
+  const altra = lang === 'it' ? 'en' : 'it';
+  return `<header class="testa"><a class="nome" href="${via(lang, 'mappa')}">${NOME}</a>
+<nav aria-label="${lang === 'it' ? 'Principale' : 'Main'}">${['mappa', 'biblioteche', 'librerie', 'progetto', 'contatti'].map(v => `<a href="${via(lang, v)}"${v === id ? ' aria-current="page"' : ''}>${T[lang].voci[v].replace(/ indipendenti|Independent /, '<span class="lungo">$&</span>')}</a>`).join('')}<a class="lingua" lang="${altra}" hreflang="${altra}" href="${via(altra, id)}">${T[lang].lingua}</a></nav></header>`;
+}
+const voto = t => `<form class="voto" data-cosa="voto"><fieldset><legend>${t.voto}</legend><button type="submit" name="voto" value="su">${t.si}</button><button type="submit" name="voto" value="giu">${t.no}</button></fieldset><p class="esito" role="status"></p></form>`;
+const piede = (lang, d) => `<footer>${voto(T[lang])}<p><a href="${via(lang, 'metodo')}">${T[lang].voci.metodo}</a> <a href="${via(lang, 'privacy')}">${T[lang].voci.privacy}</a> <a href="${REPO}">${T[lang].codice}</a> <a href="${via(lang, 'contatti')}">${lang === 'it' ? 'Aggiungi un luogo' : 'Add a place'}</a></p>
+<p class="piccolo"><a href="https://www.openstreetmap.org/copyright">${T[lang].osm}</a>. ${lang === 'it' ? 'Ultimo aggiornamento' : 'Last updated'}: ${data(d.aggiornato.data, lang)}.</p></footer>`;
+const data = (s, lang, o = { day: 'numeric', month: 'long', year: 'numeric' }) => new Date(s + 'T12:00:00Z').toLocaleDateString(lang === 'it' ? 'it-IT' : 'en-GB', { ...o, timeZone: 'UTC' });
+
+function guscio(lang, id, corpo, script = 'moduli.js') {
+  const t = T[lang], altra = lang === 'it' ? 'en' : 'it', titolo = id === 'mappa' ? `${NOME}: ${lang === 'it' ? 'librerie indipendenti e biblioteche d’Italia' : 'independent bookshops and libraries of Italy'}` : `${t.voci[id]} · ${NOME}`;
+  return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${titolo}</title>
+<meta name="description" content="${t.desc}"><meta property="og:title" content="${titolo}"><meta property="og:description" content="${t.desc}"><meta property="og:type" content="website">${SITO ? `<link rel="canonical" href="${SITO}${via(lang, id)}">` : ''}
+<link rel="alternate" hreflang="${lang}" href="${SITO}${via(lang, id)}"><link rel="alternate" hreflang="${altra}" href="${SITO}${via(altra, id)}">
+<link rel="icon" href="/icona.svg" type="image/svg+xml"><link rel="preload" href="/fonts/Ronzino-Bold.woff2" as="font" type="font/woff2" crossorigin>${id === 'mappa' ? '<link rel="stylesheet" href="/vendor/maplibre-gl.css">' : ''}<link rel="stylesheet" href="/stile.css"><script type="module" src="/${script}"></script></head>
+<body class="p-${id}" data-ok="${t.grazie}" data-ko="${t.errore}" data-perche="${t.votoTesto}" data-invia="${t.invia}"><a class="salta" href="#contenuto">${t.salta}</a>${menu(lang, id)}${corpo}</body></html>`;
+}
+
+// Con quale prova diciamo che il luogo del giorno è aperto: a mano se è stato guardato da /posta, altrimenti il controllo automatico.
+function prova(lang, d, l) {
+  const it = lang === 'it', o = l.k === 'dischi' ? 'o' : 'a', v = d.verifiche[l.id], g = x => data(x, lang, { day: 'numeric', month: 'long' });
+  if (v?.e === 'aperta') return it ? `Controllat${o} a mano il ${g(v.d)}: è apert${o}.` : `Checked by hand on ${g(v.d)}: it is open.`;
+  if (l.v) return it ? `Controllo automatico del ${g(d.aggiornato.data)}: il sito è online e riporta date recenti.` : `Automatic check on ${g(d.aggiornato.data)}: the website is online and shows recent dates.`;
+  return it ? `Non ancora controllat${o}: se conosci il posto, dimmi se è apert${o}.` : 'Not checked yet: if you know it, tell me whether it is open.';
+}
+
+function mappa(lang, d) {
+  const t = T[lang], m = TM[lang], it = lang === 'it';
+  const conto = k => d.luoghi.filter(l => l.k === k).length;
+  const regioni = [...new Set(d.luoghi.map(l => l.r))].sort((a, b) => a.localeCompare(b));
+  return guscio(lang, 'mappa', `<main id="contenuto"><h1 class="nascosto">${t.desc}</h1><div id="mappa" role="region" aria-label="${t.voci.mappa}"></div>
+<div class="cerca"><label class="nascosto" for="q">${m.cerca}</label><input id="q" type="search" placeholder="${m.cerca}" autocomplete="off"><div id="risultati" aria-live="polite"></div>${d.giorno ? `<button type="button" class="giorno" data-l="${d.giorno.id}">${FORMA[d.giorno.k]}<span><small>${m.delgiorno[d.giorno.k]}</small> <b>${esc(d.giorno.n)}</b> ${esc(d.giorno.c)}</span></button>` : ''}</div>
+<div class="legenda">${Object.keys(t.tipi).map(k => `<label><input type="checkbox" name="tipo" value="${k}"${k === 'biblioteca' ? '' : ' checked'}>${FORMA[k]}<span>${t.tipi[k]}</span> <b>${num(conto(k), lang)}</b></label>${k === 'libreria' ? `<select id="genere" aria-label="${it ? 'Tipo di libreria' : 'Type of bookshop'}"><option value="">${m.tuttiGeneri}</option>${Object.entries(m.generi).map(([g, n]) => `<option value="${g}">${n} (${num(d.luoghi.filter(l => l.k === 'libreria' && (l.g || 'altro') === g).length, lang)})</option>`).join('')}</select>` : ''}`).join('')}
+<button id="apri" class="scarica" type="button">${m.scarica}</button></div>
+<article id="scheda" hidden tabindex="-1"></article>
+<div class="fondo">${voto(t)}<a href="${via(lang, 'metodo')}">${t.voci.metodo}</a><a href="${via(lang, 'privacy')}">${t.voci.privacy}</a></div>
+<dialog id="scaricare" aria-labelledby="ts"><form method="dialog"><button class="x" aria-label="${m.chiudi}">×</button></form><h2 id="ts">${m.scarica}</h2>
+<div class="scelte"><fieldset><legend>${it ? 'Cosa' : 'What'}</legend>${Object.keys(t.tipi).map(k => `<label><input type="checkbox" name="dtipo" value="${k}"${k === 'biblioteca' ? '' : ' checked'}>${FORMA[k]}${t.tipi[k]}</label>`).join('')}</fieldset>
+<label>${it ? 'Dove' : 'Where'}<select id="dreg"><option value="">${t.tutta}</option>${regioni.map(r => `<option>${esc(r)}</option>`).join('')}</select></label></div>
+<p id="dconto" role="status"></p>
+<h3>Google Maps</h3><div id="dkml" class="file"></div>
+<ol>${it
+    ? `<li>Scarica il file qui sopra.</li><li>Da computer apri <a href="https://www.google.com/mymaps" target="_blank" rel="noopener">Google My Maps</a>, crea una mappa e scegli «Importa».</li><li>La ritrovi nell’app Google Maps, tra i tuoi luoghi salvati, sotto «Mappe».</li>`
+    : `<li>Download the file above.</li><li>On a computer, open <a href="https://www.google.com/mymaps" target="_blank" rel="noopener">Google My Maps</a>, create a map and choose “Import”.</li><li>You will find it in the Google Maps app, among your saved places, under “Maps”.</li>`}</ol>
+<p class="piccolo">${it ? `My Maps accetta ${num(PARTE, lang)} luoghi per livello: gli elenchi più lunghi sono divisi in parti, da importare una per livello.` : `My Maps takes ${num(PARTE, lang)} places per layer, so longer lists are split into parts. Import one per layer.`}</p>
+<h3>Apple Maps</h3><p>${it ? 'Apple Maps non permette di importare un elenco intero. Puoi aprire ogni luogo dalla sua scheda con «Apple Maps» e salvarlo in una guida. Per avere tutta la mappa su iPhone, usa il file di Google Maps qui sopra o aprilo con un’app che legge i KML, come Organic Maps.' : 'Apple Maps does not let you import a whole list. You can open any place from its card with “Apple Maps” and save it to a guide. For the full map on an iPhone, use the Google Maps file above or open it in an app that reads KML, such as Organic Maps.'}</p>
+<h3>${it ? 'Altri formati' : 'Other formats'}</h3><p class="file"><a id="dcsv" download>${it ? 'Tabella (CSV)' : 'Spreadsheet (CSV)'}</a><a id="dgeo" download>GeoJSON</a><button id="dpng" type="button">${it ? 'Immagine della vista attuale (PNG)' : 'Picture of the current view (PNG)'}</button></p>
+<p class="piccolo">${it ? 'I dati sono liberi (licenza ODbL): se li ripubblichi, cita OpenStreetMap e Overture Maps.' : 'The data is free to use (ODbL licence): if you republish it, credit OpenStreetMap and Overture Maps.'}</p></dialog>
+<script type="application/json" id="testi">${JSON.stringify({ ...m, lang, tipo1: t.tipo1, parteMax: PARTE, giorno: d.giorno && { id: d.giorno.id, prova: prova(lang, d, d.giorno) } }).replace(/</g, '\\u003c')}</script></main>`, 'mappa.js');
+}
+
+function elencoEventi(lang, d, tipi, qs, id) {
+  const t = T[lang], oggi = new Date().toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' });
+  const v = d.eventi.filter(e => tipi.includes(d.perId.get(e.l)?.k) && (e.f || e.d) >= oggi);
+  const regioni = [...new Set(v.map(e => d.perId.get(e.l).r))].sort((a, b) => a.localeCompare(b));
+  const reg = regioni.includes(qs.get('regione')) ? qs.get('regione') : '';
+  const sel = v.filter(e => !reg || d.perId.get(e.l).r === reg).slice(0, 80);
+  let mese = '';
+  return `<section class="eventi" id="${lang === 'it' ? 'eventi' : 'events'}"><h2>${t.eventi}</h2><form method="get" action="${via(lang, id)}#${lang === 'it' ? 'eventi' : 'events'}"><label>${t.regione} <select name="regione"><option value="">${t.tutta}</option>${regioni.map(r => `<option${r === reg ? ' selected' : ''}>${esc(r)}</option>`).join('')}</select></label><button>${t.filtra}</button></form>
+${sel.length ? sel.map(e => { const l = d.perId.get(e.l), g = e.d < oggi ? oggi : e.d, me = data(g, lang, { month: 'long', year: 'numeric' }), testa = me !== mese ? `${mese ? '</ul>' : ''}<h3>${me}</h3><ul>` : ''; mese = me;
+    return `${testa}<li><time datetime="${e.d}${e.h ? 'T' + e.h : ''}"><b>${+e.d.slice(8)}</b> ${data(e.d, lang, e.d.slice(0, 7) === g.slice(0, 7) ? { weekday: 'short' } : { month: 'short' })}${e.h ? ' ' + e.h : ''}</time><div><a href="${esc(e.w)}" rel="noopener">${esc(e.n)}</a>${e.f ? ` <span>${t.fino} ${data(e.f, lang, { day: 'numeric', month: 'long' })}</span>` : ''}<p>${esc(l.n)}, ${esc(l.c)} · <a href="${via(lang, 'mappa')}#${l.id}">${t.vedi}</a></p></div></li>`; }).join('') + '</ul>' : `<p>${t.nessuno}</p>`}
+<p class="piccolo">${t.fonteEv}</p></section>`;
+}
+
+const pag = (lang, id, d, tipo, titolo, corpo) => guscio(lang, id, `<main id="contenuto"><div class="apertura">${tipo ? FORMA[tipo] : ''}<h1>${titolo}</h1></div>${corpo}</main>${piede(lang, d)}`);
+
+function biblioteche(lang, d, c, qs) {
+  const n = num(d.luoghi.filter(l => l.k === 'biblioteca').length, lang);
+  return pag(lang, 'biblioteche', d, 'biblioteca', lang === 'it' ? 'Un libro si può avere anche senza comprarlo' : 'You can have a book without buying it', (lang === 'it' ? `<div class="testo">
+<p class="grande">In Italia ci sono migliaia di posti dove entri, prendi un libro, lo porti a casa e lo restituisci quando l’hai finito. Su questa mappa ne trovi ${n}.</p>
+<p>In una biblioteca pubblica la tessera di solito è gratuita, e spesso vale per tutte le biblioteche della stessa rete. Se il libro che cerchi non c’è, chiedi del prestito interbibliotecario: possono farlo arrivare da un’altra città. Molte prestano anche film, fumetti, riviste ed ebook.</p>
+<h2>Perché le biblioteche</h2>
+<p>Una biblioteca è uno dei pochi luoghi al chiuso dove si può restare un pomeriggio intero senza dover consumare nulla. Ci va chi studia, chi cerca lavoro, chi impara l’italiano, chi ha figli piccoli, chi vuole stare al caldo. Nessuno chiede perché sei lì.</p>
+<p>Tiene anche quello che il mercato lascia andare: i libri fuori catalogo, la storia del paese, i giornali di cinquant’anni fa. Una libreria deve scegliere che cosa può vendere. Una biblioteca può permettersi di conservare.</p>
+<p>Ha però bisogno di essere usata. Prestiti e ingressi sono tra i numeri con cui si decidono orari, personale e acquisti. Fare la tessera è un gesto piccolo, e conta.</p>
+<p><a class="azione" href="/#biblioteche">Trova la biblioteca più vicina</a></p></div>` : `<div class="testo">
+<p class="grande">Italy has thousands of places where you can walk in, pick up a book, take it home and bring it back when you are done. This map shows ${n} of them.</p>
+<p>In a public library, membership is usually free and often covers every library in the same network. If the book you want is not there, ask about interlibrary loan: they may be able to bring it in from another town. Many also lend films, comics, magazines and ebooks.</p>
+<h2>Why libraries</h2>
+<p>A library is one of the few indoor places where you can spend a whole afternoon without having to buy anything. People go there to study, to look for work, to learn Italian, to bring small children, to stay warm. Nobody asks why you are there.</p>
+<p>It also keeps what the market lets go: out-of-print books, the history of the town, newspapers from fifty years ago. A bookshop has to choose what it can sell. A library can afford to keep.</p>
+<p>But it needs to be used. Loans and visits are among the numbers that decide opening hours, staff and new books. Getting a card is a small act, and it counts.</p>
+<p><a class="azione" href="/en#biblioteche">Find your nearest library</a></p></div>`) + elencoEventi(lang, d, ['biblioteca'], qs, 'biblioteche'));
+}
+
+function sezioneGiorno(lang, d) {
+  const l = d.giorno, it = lang === 'it'; if (!l) return '';
+  const viste = Object.entries(d.verifiche).filter(([id, v]) => v.e === 'aperta' && d.perId.has(id)).sort((a, b) => b[1].d.localeCompare(a[1].d)).slice(0, 10);
+  const nome = x => `<a href="${via(lang, 'mappa')}#${x.id}">${esc(x.n)}</a>, ${esc(x.c)}`;
+  return `<section class="oggi" style="--c:var(--${l.k})"><p>${TM[lang].delgiorno[l.k]}, ${data(oggi(), lang, { day: 'numeric', month: 'long' })}</p><h2><a href="${via(lang, 'mappa')}#${l.id}">${esc(l.n)}</a></h2><p>${l.a ? esc(l.a) + ', ' : ''}${esc(l.c)} (${l.p})</p><p>${prova(lang, d, l)}</p>
+<p class="piccolo">${it ? 'Ogni giorno esce un posto diverso, scelto a caso. La domenica tocca a una biblioteca.' : 'A different one comes up every day, picked at random. On Sundays it is a library.'}</p>${viste.length ? `<h3>${it ? 'Controllati a mano di recente' : 'Recently checked by hand'}</h3><ul>${viste.map(([id, v]) => `<li>${nome(d.perId.get(id))} (${data(v.d, lang, { day: 'numeric', month: 'long' })})</li>`).join('')}</ul>` : ''}</section>`;
+}
+
+function librerie(lang, d, c, qs) {
+  const online = num(d.luoghi.filter(l => l.k === 'libreria' && (l.sh || l.eb)).length, lang);
+  const n = num(d.luoghi.filter(l => l.k === 'libreria').length, lang);
+  return pag(lang, 'librerie', d, 'libreria', lang === 'it' ? 'Qualcuno ha scelto questi libri per te' : 'Someone chose these books for you', (lang === 'it' ? `<div class="testo">
+<p class="grande">In una libreria indipendente quello che trovi sul tavolo l’ha deciso una persona che puoi salutare. Qui ne trovi ${n}, dalle Alpi alla Sicilia.</p>
+<p>Il prezzo c’entra meno di quanto si pensi. In Italia la legge 15 del 2020 limita gli sconti sui libri nuovi, di norma al 5%: lo stesso libro costa quasi uguale ovunque. Quello che cambia è dove finiscono i tuoi soldi, e che cosa resta aperto nella tua strada.</p>
+<h2>Perché le librerie indipendenti</h2>
+<p>Un libraio legge, scarta, si ricorda che cosa ti era piaciuto. Tiene in vetrina il piccolo editore che altrove non arriva. Ordina un titolo per una persona sola. La sera sposta i tavoli e ospita una presentazione, un gruppo di lettura, una discussione di quartiere.</p>
+<p>È un lavoro culturale, fatto con i conti di un negozio: affitto, bollette, margini stretti. Per questo credo che le librerie indipendenti vadano riconosciute come istituzioni di valore, e non solo come attività commerciali. Dove chiude l’ultima libreria non sparisce soltanto un punto vendita. Sparisce un posto dove si parla di libri.</p>
+<h2>Non comprarlo su Amazon. Compralo da loro.</h2>
+<p>Se conosci già il titolo, chiama la libreria o scrivile: di solito può ordinarlo, e il prezzo cambia poco. Se vende online o ha gli ebook, trovi il link sulla sua scheda. Finora l’ho trovato per ${online} librerie. Se la tua manca, <a href="/contatti">mandami l’indirizzo</a>.</p>
+<p>La mappa serve a questo: a trovarle, soprattutto quando sei lontano da casa.</p>
+<p><a class="azione" href="/">Trova una libreria</a></p></div>` : `<div class="testo">
+<p class="grande">In an independent bookshop, what you find on the table was decided by a person you can say hello to. Here are ${n} of them, from the Alps to Sicily.</p>
+<p>Price matters less than you might think. In Italy, law 15 of 2020 limits discounts on new books, normally to 5%, so the same book costs almost the same everywhere. What changes is where your money goes, and what stays open on your street.</p>
+<h2>Why independent bookshops</h2>
+<p>A bookseller reads, rejects, remembers what you liked. They put the small publisher in the window when nobody else will. They order a title for one single person. In the evening they push the tables aside for a book launch, a reading group, a neighbourhood argument.</p>
+<p>It is cultural work done on a shop’s budget: rent, bills, thin margins. That is why I think independent bookshops should be recognised as institutions of value, and not only as businesses. When the last bookshop in a town closes, a point of sale is not the only thing lost. So is a place where people talk about books.</p>
+<h2>Don’t buy it on Amazon. Buy it from them.</h2>
+<p>If you already know the title, call the bookshop or write to them: they can usually order it, and the price hardly changes. If they sell online or carry ebooks, the link is on their card. So far I have found one for ${online} bookshops. If yours is missing, <a href="/en/contact">send me the address</a>.</p>
+<p>That is what the map is for: finding them, especially when you are far from home.</p>
+<p><a class="azione" href="/en">Find a bookshop</a></p></div>`) + sezioneGiorno(lang, d) + elencoEventi(lang, d, ['libreria', 'dischi'], qs, 'librerie'));
+}
+
+function progetto(lang, d, conta) {
+  const it = lang === 'it', mesi = Object.keys(conta).sort().reverse().slice(0, 12);
+  const costi = d.costi; // [{ mese: 'AAAA-MM', voce: 'Hosting', euro: 5 }]
+  const nomeMese = m => data(m + '-01', lang, { month: 'long', year: 'numeric' });
+  const profili = PROFILI.map(([n, u]) => `<a href="${u}" rel="me noopener">${n}</a>`).join(' ');
+  return pag(lang, 'progetto', d, null, it ? 'Una mappa nata cercando librerie' : 'A map that began with looking for bookshops', `<div class="testo">
+${it ? `<p class="grande">Cercavo le librerie indipendenti su Google Maps e ne trovavo sempre meno di quante ce ne siano. Così ho iniziato a raccoglierle.</p>
+<p>${NOME} mette in un posto solo le librerie indipendenti, le biblioteche e i negozi di dischi d’Italia. Si consulta senza iscriversi, si scarica e si porta dove si vuole. Non ci sono pubblicità, stelline o classifiche.</p>
+<p>I luoghi arrivano da fonti aperte, confrontate tra loro per capire chi è ancora aperto. Ogni giorno ne esce uno da scoprire. <a href="/metodo">Qui spiego come è fatta</a> e che cosa lascia fuori. Se manca un posto o qualcosa è sbagliato, <a href="/contatti">scrivimi</a>.</p>` : `<p class="grande">I kept looking for independent bookshops on Google Maps and kept finding fewer than there are. So I started collecting them.</p>
+<p>${NOME} puts Italy’s independent bookshops, libraries and record shops in one place. You can use it without signing up, download it and take it wherever you like. There are no ads, stars or rankings.</p>
+<p>The places come from open sources, compared with each other to work out who is still open. Every day there is one to discover. <a href="/en/method">Here is how it is made</a> and what it leaves out. If a place is missing or something is wrong, <a href="/en/contact">write to me</a>.</p>`}
+<h2>${it ? 'Sostenere il progetto' : 'Supporting the project'}</h2>
+<p>${it ? 'Sto preparando un modo indipendente per ricevere donazioni e coprire le spese del sito. Non è ancora pronto. Ogni mese pubblico qui quanto costa tenerlo in piedi e quanto viene usato.' : 'I am setting up an independent way to receive donations to cover the site’s costs. It is not ready yet. Every month I publish here what it costs to run and how much it is used.'}</p>
+<h3>${it ? 'Costi' : 'Costs'}</h3>
+${costi.length ? `<table><tr><th>${it ? 'Mese' : 'Month'}</th><th>${it ? 'Voce' : 'Item'}</th><th>€</th></tr>${costi.map(c => `<tr><td>${nomeMese(c.mese)}</td><td>${esc(c.voce)}</td><td>${c.euro.toFixed(2)}</td></tr>`).join('')}</table>` : `<p>${it ? 'Il primo resoconto esce alla fine del primo mese online.' : 'The first report comes out at the end of the first month online.'}</p>`}
+<h3>${it ? 'Uso' : 'Use'}</h3>
+${mesi.length ? `<table><tr><th>${it ? 'Mese' : 'Month'}</th><th>${it ? 'Pagine aperte' : 'Pages opened'}</th><th>${it ? 'Mappe scaricate' : 'Maps downloaded'}</th><th>${it ? 'Utile: sì / no' : 'Useful: yes / no'}</th></tr>${mesi.map(m => `<tr><td>${nomeMese(m)}</td><td>${num(conta[m].pagine || 0, lang)}</td><td>${num(conta[m].scaricamenti || 0, lang)}</td><td>${conta[m].su || 0} / ${conta[m].giu || 0}</td></tr>`).join('')}</table>` : ''}
+<p class="piccolo">${it ? 'Sono totali: conto le aperture, non le persone, perché per distinguere le persone dovrei tracciarle.' : 'These are totals. I count openings and not people, because telling people apart would mean tracking them.'}</p>
+<h2>${it ? 'Chi sono' : 'Who I am'}</h2>
+<div class="chi">${FOTO ? '<img src="/gabriel.jpg" alt="Gabriel" width="320" height="400" loading="lazy">' : ''}<div><p>${it ? 'Mi chiamo Gabriel. Tengo la mappa da solo, nel tempo libero, con l’aiuto di Claude per il codice. Scrivo anche una newsletter, Aria Fritta.' : 'I am Gabriel. I run the map on my own, in my spare time, with help from Claude on the code. I also write a newsletter, Aria Fritta.'}</p>
+<p class="profili">${profili}</p></div></div></div>`);
+}
+
+function contatti(lang, d) {
+  const it = lang === 'it', campo = (n, e, x = '') => `<label>${e}<input name="${n}" ${x}></label>`;
+  const motivi = it ? { aggiungi: 'Manca un luogo', correggi: 'C’è un errore, o un posto ha chiuso', gestisco: 'Il luogo è mio: eventi, ebook, modifiche o rimozione', dati: 'Privacy e dati personali', altro: 'Altro: idee, stampa, collaborazioni' }
+    : { aggiungi: 'A place is missing', correggi: 'Something is wrong, or a place has closed', gestisco: 'I run the place: events, ebooks, changes or removal', dati: 'Privacy and personal data', altro: 'Something else: ideas, press, working together' };
+  return pag(lang, 'contatti', d, null, it ? 'Scrivimi' : 'Write to me', `<div class="testo">
+<p class="grande">${it ? 'C’è una casella sola, e la leggo io.' : 'There is one inbox, and I am the one who reads it.'}</p>
+<p>${it ? 'Hai una libreria, una biblioteca o un negozio di dischi? Mandami il link agli ebook o al negozio online, e il feed RSS o il calendario degli eventi se ne hai uno: provo a collegarli.' : 'Do you run a bookshop, a library or a record shop? Send me the link to your ebooks or online shop, and your RSS feed or events calendar if you have one: I will try to connect them.'}</p>
+<form class="modulo" data-cosa="luogo">
+<label>${it ? 'Di che cosa si tratta' : 'What it is about'}<select name="motivo">${Object.entries(motivi).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+<div class="posto">${campo('nome', it ? 'Nome del luogo' : 'Name of the place', 'required maxlength="200"')}
+<label>${it ? 'Che cos’è' : 'What it is'}<select name="tipo">${Object.entries(T[lang].tipo1).map(([k, v]) => `<option value="${k}">${v}</option>`).join('')}</select></label>
+${campo('citta', it ? 'Città e indirizzo' : 'Town and address', 'required maxlength="200"')}
+${campo('sito', it ? 'Sito, profilo social, ebook o negozio online' : 'Website, social profile, ebooks or online shop', 'maxlength="300"')}
+${campo('feed', it ? 'Feed RSS o calendario degli eventi' : 'RSS feed or events calendar', 'maxlength="300"')}
+</div>
+${campo('email', it ? 'La tua email, se vuoi una risposta' : 'Your email, if you want a reply', 'type="email" maxlength="200" autocomplete="email"')}
+<label>${it ? 'Messaggio' : 'Message'}<textarea name="testo" rows="4" maxlength="2000"></textarea></label>
+<label class="trappola" aria-hidden="true">Azienda<input name="azienda" tabindex="-1" autocomplete="off"></label>
+<button>${T[lang].invia}</button><p class="esito" role="status"></p>
+<p class="piccolo">${it ? 'I messaggi li leggo solo io e si cancellano dopo 12 mesi.' : 'Only I read the messages, and they are deleted after 12 months.'} <a href="${via(lang, 'privacy')}">${T[lang].voci.privacy}</a></p></form></div>`);
+}
+
+function metodo(lang, d) {
+  const it = lang === 'it', a = d.aggiornato, f = num(a.falliti + a.vietati, lang);
+  return pag(lang, 'metodo', d, null, it ? 'Come è fatta questa mappa' : 'How this map is made', it ? `<div class="testo">
+<p class="grande">Ogni scelta qui dentro esclude qualcosa. Queste sono le mie, così puoi non essere d’accordo.</p>
+<h2>Che cosa vuol dire indipendente</h2><p>Tolgo le librerie che portano il nome di una catena o di un franchising: Feltrinelli, Mondadori, Giunti al Punto, Ubik, Libraccio, Librerie.coop e altre. Alcune librerie in franchising appartengono a chi ci lavora e sono molto legate alla loro città. La regola resta comunque sul nome, perché è l’unica che riesco ad applicare a tutti allo stesso modo.</p>
+<p>Fumetterie, librerie dell’usato, scolastiche e religiose ci sono, e sulla mappa si possono filtrare per tipo. Le librerie di una diocesi o di un convento contano come indipendenti; le reti nazionali Paoline e San Paolo no. Edicole, tabaccherie e negozi dei musei no, quando si riconoscono dal nome. Qualche errore resta: se lo vedi, <a href="/contatti">segnalalo</a>.</p>
+<h2>Da dove vengono i luoghi</h2><p>Da <a href="https://www.openstreetmap.org">OpenStreetMap</a>, la mappa libera scritta da volontari, e da <a href="https://overturemaps.org">Overture Maps</a>, una raccolta aperta che unisce dati di più aziende. Se un posto manca, <a href="/contatti">dimmelo</a> o aggiungilo su OpenStreetMap: servirà a tutti.</p>
+<h2>Come capisco se una libreria è ancora aperta</h2><p>Confronto le due fonti. Una libreria resta sulla mappa se Overture la dà per esistente con buona probabilità, oppure se qualcuno ha aggiornato la sua scheda su OpenStreetMap da poco. Se risulta chiusa, o se non trovo segni recenti, la tolgo. Al momento ne tengo da parte ${num(d.daVerificare.filter(l => l.k === 'libreria').length, lang)}: alcune saranno aperte e le rimetterò quando ne avrò conferma.</p>
+<p>Nessuna fonte è certa. Su ogni scheda c’è «Ha chiuso? Segnalalo»: è il controllo migliore che ci sia.</p>
+<p>In più c’è il luogo del giorno: uno alla volta, scelto a caso, che provo a guardare di persona in un paio di minuti. Accanto trovi scritto se il controllo è automatico o fatto a mano.</p>
+<p>Per le biblioteche escludo quelle segnate come private. Alcune di università, istituti o diocesi hanno però accesso limitato: conviene controllare prima di andare.</p>
+<h2>Perché da lontano vedi dei puntini</h2><p>I luoghi sono migliaia e i segnaposto, tutti insieme, si coprono. Da lontano ogni luogo è un puntino e solo alcuni hanno il segnaposto. Avvicinandoti compaiono tutti. Chi ha il segnaposto da lontano ce l’ha per lo spazio attorno: non è una classifica.</p>
+<h2>Da dove vengono gli eventi</h2><p>Un programma visita i siti dei luoghi e legge le date scritte in un formato che un computer capisce (schema.org o iCalendar). Prendo solo titolo, data e link. All’ultimo giro ha provato ${num(a.siti, lang)} siti: ${f} non hanno risposto o chiedono di non essere letti dai programmi, e quella richiesta viene rispettata.</p>
+<p>Non leggo Instagram e Facebook, perché le loro regole non lo permettono. Molte librerie annunciano gli incontri solo lì, quindi il calendario è molto incompleto. Trovi il link al profilo sulla scheda del luogo, quando lo conosco.</p>
+<h2>Perché niente commenti e niente stelle</h2><p>Una libreria non è un ristorante, e un voto medio non dice se fa per te. I commenti pubblici, poi, andrebbero moderati ogni giorno e porterebbero dati personali da custodire. C’è un «Ti è utile?» in fondo a ogni pagina, con uno spazio per scrivermi.</p>
+<h2>Perché un quadrato, un triangolo e un cerchio</h2><p>È un omaggio a Bruno Munari, che a queste tre forme ha dedicato tre libri. E chi non distingue il rosso dal verde riconosce comunque i segnaposto.</p>
+<h2>Con quali strumenti</h2><p>La mappa usa <a href="https://maplibre.org">MapLibre</a> e <a href="https://openfreemap.org">OpenFreeMap</a>, il carattere è Ronzino di <a href="https://www.collletttivo.it">Collletttivo</a>, il rilievo viene dai <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. Ho scritto il codice con l’aiuto di Claude, un’intelligenza artificiale. <a href="${REPO}">È pubblico</a>, come i dati.</p></div>` : `<div class="testo">
+<p class="grande">Every choice in here leaves something out. These are mine, so that you can disagree.</p>
+<h2>What independent means</h2><p>I remove bookshops that carry the name of a chain or franchise: Feltrinelli, Mondadori, Giunti al Punto, Ubik, Libraccio, Librerie.coop and others. Some franchise shops belong to the people who work there and are deeply part of their town. The rule still goes by name, because it is the only one I can apply to everyone in the same way.</p>
+<p>Comic shops, second-hand, school and religious bookshops are in, and you can filter them by type on the map. A bookshop run by a diocese or a convent counts as independent; the national Paoline and San Paolo networks do not. Newsstands, tobacconists and museum shops are out, when the name gives them away. Some mistakes remain: if you see one, <a href="/en/contact">tell me</a>.</p>
+<h2>Where the places come from</h2><p>From <a href="https://www.openstreetmap.org">OpenStreetMap</a>, the free map written by volunteers, and from <a href="https://overturemaps.org">Overture Maps</a>, an open collection that combines data from several companies. If a place is missing, <a href="/en/contact">tell me</a> or add it to OpenStreetMap, where everyone benefits.</p>
+<h2>How I tell whether a bookshop is still open</h2><p>I compare the two sources. A bookshop stays on the map if Overture considers it likely to exist, or if someone recently updated its entry on OpenStreetMap. If it is listed as closed, or I find no recent sign of it, I take it off. Right now I am holding back ${num(d.daVerificare.filter(l => l.k === 'libreria').length, lang)}: some of them will be open, and I will put them back once I have confirmation.</p>
+<p>No source is certain. Every card has “Has it closed? Tell me”, and that is the best check there is.</p>
+<p>There is also the place of the day: one at a time, picked at random, which I try to look at myself for a couple of minutes. Next to it you can read whether the check was automatic or done by hand.</p>
+<p>I leave out libraries marked as private. Some university, institute or diocesan libraries still have limited access, so check before you go.</p>
+<h2>Why you see dots from far away</h2><p>There are thousands of places, and all their pins at once cover each other. From far away every place is a dot and only some get a pin. As you move closer, they all appear. Having a pin from afar depends on the space around it: it is not a ranking.</p>
+<h2>Where the events come from</h2><p>A program visits the venues’ websites and reads dates written in a format a computer understands (schema.org or iCalendar). I take only the title, the date and the link. On the last run it tried ${num(a.siti, lang)} sites: ${f} did not answer or ask not to be read by programs, and that request is respected.</p>
+<p>I do not read Instagram or Facebook, because their rules do not allow it. Many bookshops announce their events only there, so the calendar is very incomplete. When I know a place’s profile, the link is on its card.</p>
+<h2>Why no comments and no stars</h2><p>A bookshop is not a restaurant, and an average score does not tell you whether it is right for you. Public comments would also need moderating every day and would bring personal data to look after. There is an “Is this useful?” at the bottom of every page, with room to write to me.</p>
+<h2>Why a square, a triangle and a circle</h2><p>It is a tribute to Bruno Munari, who devoted three books to these three shapes. It also means that people who cannot tell red from green can still read the pins.</p>
+<h2>What it is built with</h2><p>The map uses <a href="https://maplibre.org">MapLibre</a> and <a href="https://openfreemap.org">OpenFreeMap</a>, the typeface is Ronzino by <a href="https://www.collletttivo.it">Collletttivo</a>, and the relief comes from <a href="https://registry.opendata.aws/terrain-tiles/">Terrain Tiles</a>. I wrote the code with help from Claude, an artificial intelligence. <a href="${REPO}">It is public</a>, and so is the data.</p></div>`);
+}
+
+function privacy(lang, d) {
+  return pag(lang, 'privacy', d, null, lang === 'it' ? 'Privacy e dati' : 'Privacy and data', lang === 'it' ? `<div class="testo">
+<p class="grande">Niente cookie, niente pubblicità, niente profili. Qui sotto c’è tutto quello che succede ai dati.</p>
+<h2>Chi è responsabile</h2><p>Gabriel Rossi, titolare del trattamento. Puoi scrivermi dal <a href="/contatti">modulo dei contatti</a>: lascia la tua email se vuoi una risposta.</p>
+<h2>Quando visiti il sito</h2><p>Il sito è ospitato da Railway, una società statunitense, su server nei Paesi Bassi. Railway, per far funzionare e proteggere il servizio, tratta dati tecnici come l’indirizzo IP. Le immagini della mappa arrivano da OpenFreeMap: quando sposti la mappa, il tuo browser chiede loro i riquadri che stai guardando e comunica quindi anche a loro il tuo indirizzo IP. La base giuridica è il legittimo interesse a offrire un sito che funzioni (art. 6.1.f GDPR).</p>
+<p>Io conto soltanto quante pagine vengono aperte e quante mappe scaricate, come totale mensile. Non registro chi sei. L’indirizzo IP di chi invia un modulo resta in memoria al massimo un’ora, per bloccare gli abusi, e non viene salvato.</p>
+<h2>Se usi la tua posizione</h2><p>Il pulsante della posizione funziona solo se dai il permesso. La posizione resta nel tuo browser. La mappa si sposta lì, quindi OpenFreeMap riceve la richiesta dei riquadri di quella zona.</p>
+<h2>Se mi scrivi</h2><p>Conservo quello che scrivi nel modulo, compresa l’email se la lasci, solo per risponderti e aggiornare la mappa. I messaggi si cancellano in automatico dopo 12 mesi. Non li pubblico e non li passo a nessuno, a parte il fornitore che ospita il sito.</p>
+<h2>I dati dei luoghi</h2><p>Nome, indirizzo, orari, sito e profili social vengono da OpenStreetMap, da Overture Maps e dai siti dei luoghi stessi. Non pubblico telefoni ed email, perché a volte sono di una persona. Se gestisci un luogo e vuoi correggerlo o toglierlo, scrivimi dal modulo: lo rimuovo e non tornerà agli aggiornamenti successivi.</p>
+<h2>I tuoi diritti</h2><p>Puoi chiedere di vedere, correggere o cancellare i tuoi dati, limitarne l’uso o opporti. Puoi anche presentare un reclamo al <a href="https://www.garanteprivacy.it">Garante per la protezione dei dati personali</a>.</p>
+<h2>Avvertenze</h2><p>Le informazioni possono essere sbagliate o vecchie: controlla sempre con il luogo prima di partire. ${NOME} non è affiliato ai luoghi sulla mappa, e i siti collegati hanno le loro regole.</p></div>` : `<div class="testo">
+<p class="grande">No cookies, no ads, no profiles. Below is everything that happens to data here.</p>
+<h2>Who is responsible</h2><p>Gabriel Rossi, data controller. You can write to me through <a href="/en/contact">the contact form</a>. Leave your email if you want a reply.</p>
+<h2>When you visit</h2><p>The site is hosted by Railway, a US company, on servers in the Netherlands. Railway handles technical data such as your IP address to run and protect the service. Map images come from OpenFreeMap: as you move the map, your browser asks them for the tiles you are looking at, so they receive your IP address too. The legal basis is the legitimate interest in offering a working website (art. 6(1)(f) GDPR).</p>
+<p>I only count how many pages are opened and how many maps are downloaded, as a monthly total. I do not record who you are. The IP address of anyone who sends a form stays in memory for an hour at most, to block abuse, and is not saved.</p>
+<h2>If you use your location</h2><p>The location button only works if you give permission. Your position stays in your browser. The map moves there, so OpenFreeMap receives a request for the tiles of that area.</p>
+<h2>If you write to me</h2><p>I keep what you write in the form, including your email if you leave one, only to reply and to update the map. Messages are deleted automatically after 12 months. I do not publish them or pass them on to anyone except the provider hosting the site.</p>
+<h2>Data about places</h2><p>Names, addresses, opening hours, websites and social profiles come from OpenStreetMap, Overture Maps and the places’ own websites. I do not publish phone numbers or emails, because they sometimes belong to a person. If you run a place and want it corrected or removed, write to me through the form: I will remove it, and later updates will not bring it back.</p>
+<h2>Your rights</h2><p>You can ask to see, correct or delete your data, restrict its use or object to it. You can also complain to the Italian data protection authority, the <a href="https://www.garanteprivacy.it">Garante</a>.</p>
+<h2>Please note</h2><p>Information may be wrong or out of date, so always check with the place before you travel. ${NOME} is not affiliated with the places on the map, and linked websites have their own rules.</p></div>`);
+}
+
+// Casella privata: in alto il luogo di oggi e dei prossimi giorni da controllare, sotto i messaggi.
+const PROVE = { aperta: 'è aperta', chiusa: 'ha chiuso', annulla: 'annulla' };
+function postaHtml(messaggi, giorni, d, tutti) {
+  const bottoni = (id, v) => `<form method="post"><input type="hidden" name="id" value="${esc(id)}">${v.map(e => `<button name="esito" value="${e}">${PROVE[e]}</button>`).join(' ')}</form>`;
+  const link = l => [['mappa', `/#${l.id}`], ['sito', l.w], ['Instagram', l.ig], ['Facebook', l.fb], ['Google Maps', 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(`${l.n}, ${l.c}`)]].filter(x => x[1]).map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join(' ');
+  const chiuse = tutti.filter(l => d.verifiche[l.id]?.e === 'chiusa');
+  return `<!doctype html><html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Posta · ${NOME}</title><link rel="stylesheet" href="/stile.css"></head><body class="posta"><main>
+<h1>Da controllare</h1><p>Apri il sito o i social, cerca un segno recente, poi rispondi. «Ha chiuso» toglie subito il luogo dalla mappa.</p>
+${giorni.filter(x => x[1]).map(([g, l]) => `<article><b>${data(g, 'it', { weekday: 'long', day: 'numeric', month: 'long' })}</b>: ${esc(l.n)}, ${esc(l.c)}<p>${link(l)}</p>${d.verifiche[l.id] ? `<p>Controllata il ${data(d.verifiche[l.id].d, 'it')}</p>${bottoni(l.id, ['annulla'])}` : bottoni(l.id, ['aperta', 'chiusa'])}</article>`).join('')}
+<h1>Messaggi (${messaggi.length})</h1>${messaggi.map(m => { const l = m.cosa === 'chiuso' && d.perId.get(m.id); return `<article>${Object.entries(m).map(([k, v]) => `<div><small>${esc(k)}</small> ${esc(v)}</div>`).join('')}${l ? `<p>${link(l)}</p>${bottoni(l.id, ['aperta', 'chiusa'])}` : ''}<form method="post"><button name="via" value="${esc(m.t)}">elimina messaggio</button></form></article>`; }).join('') || '<p>Nessun messaggio.</p>'}
+${chiuse.length ? `<h1>Tolte dalla mappa a mano</h1>${chiuse.map(l => `<article>${esc(l.n)}, ${esc(l.c)}${bottoni(l.id, ['annulla'])}</article>`).join('')}` : ''}</main></body></html>`;
+}
+
+const PAGINE = { mappa, biblioteche, librerie, progetto, contatti, metodo, privacy };
+const pagina = (p, d, conta, qs) => PAGINE[ROTTE[p][1]](ROTTE[p][0], d, conta, qs);
+module.exports = { pagina, postaHtml, ROTTE };

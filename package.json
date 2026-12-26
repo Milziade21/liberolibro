@@ -1,14 +1,9 @@
 {
   "name": "liberolibro",
-  "version": "1.0.0",
-  "description": "Mappa delle librerie indipendenti, degli spazi comunitari e degli eventi underground d'Italia.",
-  "scripts": {
-    "start": "node server.js",
-    "collect": "node collect.js",
-    "check": "node check.js"
-  },
-  "engines": {
-    "node": ">=18"
-  },
+  "version": "2.0.0",
+  "private": true,
+  "description": "La mappa delle librerie indipendenti, delle biblioteche e dei negozi di dischi in Italia.",
+  "scripts": { "start": "node server.js", "collect": "node collect.js", "check": "node controllo.js" },
+  "engines": { "node": ">=20" },
   "license": "MIT"
 }

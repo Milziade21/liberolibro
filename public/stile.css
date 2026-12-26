@@ -4,7 +4,7 @@
 /* Per cambiare identità grafica bastano queste variabili (i colori della mappa le leggono da qui). */
 :root {
   --libreria: #e3170a; --biblioteca: #1446d2; --dischi: #00853e;
-  --mare: #ffd21f; --terra: #ffffff; --estero: #f0dfa0; --nero: #111; --carta: #fff; --tenue: #595959; --riga: #111;
+  --mare: #5cc0f7; --terra: #ffffff; --estero: #d5e8f3; --nero: #111; --carta: #fff; --tenue: #595959; --riga: #111;
   --testa: 3.5rem;
 }
 * { box-sizing: border-box; }

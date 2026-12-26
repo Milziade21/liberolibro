@@ -14,8 +14,8 @@ c.execute("create table noti as select unnest(?) n", [noti])
 c.execute("install httpfs; load httpfs; set s3_region='us-west-2'")
 righe = c.execute(f"""
 select id, names.primary, taxonomy.primary, round(confidence, 2), operating_status, websites[1],
-  list_filter(socials, s -> s like '%facebook.com%')[1], list_filter(socials, s -> s like '%instagram.com%')[1],
-  addresses[1].freeform, round(bbox.xmin, 5), round(bbox.ymin, 5), list_distinct(list_transform(sources, s -> s.dataset))
+  list_filter(socials, lambda s: s like '%facebook.com%')[1], list_filter(socials, lambda s: s like '%instagram.com%')[1],
+  addresses[1].freeform, round(bbox.xmin, 5), round(bbox.ymin, 5), list_distinct(list_transform(sources, lambda s: s.dataset))
 from read_parquet('s3://{B}/release/{rel}/theme=places/type=place/*')
 where bbox.xmin between 6.6 and 18.6 and bbox.ymin between 35.4 and 47.1 and addresses[1].country = 'IT' and names.primary is not null
   and (taxonomy.primary in ('bookstore','used_bookstore','academic_bookstore','comic_books_store','vinyl_record_store','music_and_dvd_store','books_music_and_video_store')

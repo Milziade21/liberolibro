@@ -1,14 +1,26 @@
 // node conti.js: aggiorna data/conti.json. Si lancia a mano dal Mac di Gabriel, quando si vuole: servono l'accesso a Railway (`railway login`) e gli orari delle sessioni di Claude Code.
-// A mano si scrivono solo: "ricevuto" (euro), "oreAMano" (ore fuori dalle chat) e le voci di "costi" diverse da Railway, come il dominio.
+// A mano si scrivono solo: "ricevuto" (euro), "stima" (ore a settimana per tutto il lavoro, anche fuori dalle chat, e da quando vale) e le voci di "costi" diverse da Railway, come il dominio.
 const fs = require('fs'), os = require('os'), path = require('path'), { execSync } = require('child_process');
 const FILE = path.join(__dirname, 'data/conti.json'), conti = JSON.parse(fs.readFileSync(FILE));
 const PREZZI = { MEMORY_USAGE_GB: .000231, CPU_USAGE: .000463, DISK_USAGE_GB: .000003472222222, NETWORK_TX_GB: .05 }; // dollari al minuto, la rete al GB: docs.railway.com/reference/pricing/plans
 
-/** Ore di lavoro per mese dagli orari dei messaggi: le pause sotto l'ora contano, e ogni sessione vale 15 minuti in più per scrivere il primo messaggio. */
+/** Ore di lavoro per giorno dagli orari dei messaggi: le pause sotto l'ora contano, e ogni sessione vale 15 minuti in più per scrivere il primo messaggio. */
 function ore(tempi, pausa = 36e5, avvio = 9e5) {
   const m = {}; let prima = 0;
-  for (const t of [...tempi].sort((a, b) => a - b)) { const k = new Date(t).toISOString().slice(0, 7); m[k] = (m[k] || 0) + (t - prima < pausa ? t - prima : avvio); prima = t; }
+  for (const t of [...tempi].sort((a, b) => a - b)) { const k = new Date(t).toLocaleDateString('sv-SE', { timeZone: 'Europe/Rome' }); m[k] = (m[k] || 0) + (t - prima < pausa ? t - prima : avvio); prima = t; }
   return Object.fromEntries(Object.entries(m).map(([k, v]) => [k, +(v / 36e5).toFixed(1)]));
+}
+
+/** Il contatore del sito: per ogni settimana, da lunedì, vale il numero più alto tra le ore misurate nelle chat e la stima, che matura un settimo al giorno. */
+function contatore({ ore, stima }, oggi) {
+  const sett = {}, fine = Date.parse(oggi);
+  for (let t = Date.parse(stima.dal); t <= fine; t += 864e5) {
+    const g = new Date(t).toISOString().slice(0, 10), lun = t - (new Date(t).getUTCDay() + 6) % 7 * 864e5, s = sett[lun] ||= { mis: 0, sti: 0 };
+    s.mis += ore[g] || 0; s.sti += stima.oreASettimana / 7;
+  }
+  const v = Object.keys(sett).sort((a, b) => a - b).map(k => Math.max(sett[k].mis, sett[k].sti));
+  const prima = Object.entries(ore).filter(([g]) => g < stima.dal).reduce((a, x) => a + x[1], 0);
+  return { totale: prima + v.reduce((a, b) => a + b, 0), settimana: v.at(-1) || 0 };
 }
 
 function messaggi() { // solo gli orari dei messaggi scritti da una persona, nelle sessioni che parlano davvero di questo progetto
@@ -45,7 +57,7 @@ async function railway() {
   return voci;
 }
 
-module.exports = { ore };
+module.exports = { ore, contatore };
 if (require.main === module) (async () => {
   conti.costi = [...conti.costi.filter(c => c.voce !== 'Railway'), ...await railway()];
   for (const [m, n] of Object.entries(ore(messaggi()))) conti.ore[m] = Math.max(n, conti.ore[m] || 0); // le chat vecchie possono sparire dal disco: il conto non scende

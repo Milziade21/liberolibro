@@ -94,6 +94,8 @@ for (const r in ROTTE) { const h = pagina(r, d, { '2026-12': { pagine: 1 } }, q(
 const sch = r => JSON.parse(pagina(r, d, {}, q({})).match(/id="testi">(.*?)<\/script>/)[1]).giorno;
 a(sch('/').id === g1.id && sch('/').breve === 'Scelta in modo casuale.' && sch('/en').testo.length > 1); // «Perché l'ho scelta», giorno senza idea
 const mod = pagina('/contatti', d, {}, q({ luogo: g1.id })); a(/value="correggi" selected/.test(mod) && mod.includes(g1.n.replace(/&/g, '&amp;').replace(/'/g, '&#39;').replace(/"/g, '&quot;')));
-const { ore } = require('./conti.js'), T0 = Date.UTC(2026, 11, 5), min = n => T0 + n * 6e4; // 2 sessioni: 30 minuti e un messaggio solo, più 15 minuti ciascuna
-a.deepEqual(ore([min(30), min(0), min(300)]), { '2026-12': 1 });
+const { ore, contatore } = require('./conti.js'), T0 = Date.UTC(2026, 11, 5), min = n => T0 + n * 6e4; // 2 sessioni: 30 minuti e un messaggio solo, più 15 minuti ciascuna
+a.deepEqual(ore([min(30), min(0), min(300)]), { '2026-12-05': 1 });
+const cont = (g, o) => { const c = contatore({ ore: o, stima: { dal: '2026-12-25', oreASettimana: 7 } }, g); return [c.totale, c.settimana].map(x => +x.toFixed(6)); }; // il 25 è venerdì: 3 giorni, poi una settimana nuova
+a.deepEqual(cont('2026-12-27', { '2026-07-11': 2 }), [5, 3]); a.deepEqual(cont('2026-12-28', { '2026-12-26': 10 }), [11, 1]); a.deepEqual(cont('2027-01-03', {}), [10, 7]);
 console.log(`OK: ${luoghi.length} luoghi, ${eventi.length} eventi, ${Object.keys(ROTTE).length} pagine`);

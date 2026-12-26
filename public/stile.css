@@ -103,6 +103,8 @@ select { padding: .5rem; border: 2px solid var(--riga); background: #fff; font-w
 .testo h3, .eventi h3 { font-size: 1.15rem; margin: 2rem 0 .6rem; }
 .azione { background: var(--nero); color: #fff; margin-top: .6rem; }
 .profili { display: flex; flex-wrap: wrap; gap: .3rem 1.5rem; font-weight: 500; }
+.ore { margin-bottom: 1.1rem; font-weight: 500; }
+.ore div { height: 1.1rem; margin-top: .3rem; border: 2px solid var(--riga); } .ore i { display: block; height: 100%; background: var(--mare); }
 .conti { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 1rem; margin: 0 0 1rem; }
 .conti div { border: 2px solid var(--riga); padding: .8rem 1rem 1rem; } .conti dd { margin: 0; font-size: 2rem; font-weight: 700; line-height: 1.15; letter-spacing: -.02em; }
 table { width: 100%; border-collapse: collapse; margin-bottom: 1rem; font-size: 1rem; font-variant-numeric: tabular-nums; }

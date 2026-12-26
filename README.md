@@ -100,7 +100,7 @@ L'`id` di un luogo si legge nell'indirizzo quando apri la sua scheda (`/#n470839
 { "2027-01-01": { "id": "n123", "it": { "titolo": "...", "testo": "Un paragrafo.\n\nUn altro." }, "en": { "titolo": "...", "testo": "..." } } }
 ```
 
-Spese, donazioni e ore stanno in `data/conti.json`. `node conti.js` aggiorna il consumo di Railway e le ore. A mano si scrivono `ricevuto`, `oreAMano` e le altre voci di `costi`, per esempio `{ "mese": "2026-12", "voce": "Dominio", "euro": 0 }`.
+Spese, donazioni e ore stanno in `data/conti.json`. `node conti.js` aggiorna il consumo di Railway e le ore. A mano si scrivono `ricevuto`, `stima` (ore a settimana, da quando) e le altre voci di `costi`, per esempio `{ "mese": "2026-12", "voce": "Dominio", "euro": 10 }`. Il sito ricalcola le ore ogni giorno: per ogni settimana vale il numero più alto tra la stima e le ore misurate nelle chat.
 </details>
 
 <details><summary>Pubblicazione</summary>

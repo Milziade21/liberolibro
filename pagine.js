@@ -2,6 +2,7 @@
 const fs = require('fs'), path = require('path');
 const { PARTE } = require('./esporta.js');
 const { oggi } = require('./giorno.js');
+const { contatore } = require('./conti.js');
 const FOTO = fs.existsSync(path.join(__dirname, 'public/gabriel.jpg')); // metti qui la foto: compare da sola in fondo a «Il progetto»
 const NOME = 'LiberoLibro';
 const REPO = 'https://github.com/Milziade21/liberolibro';
@@ -226,7 +227,8 @@ function dischi(lang, d, c, qs) {
 function progetto(lang, d, conta) {
   const it = lang === 'it', mesi = Object.keys(conta).sort().reverse().slice(0, 12);
   const c = d.conti, euro = n => n.toLocaleString(it ? 'it-IT' : 'en-GB', { style: 'currency', currency: 'EUR' }), somma = v => v.reduce((a, b) => a + b, 0);
-  const riquadri = [[it ? 'Ho speso' : 'I have spent', euro(somma(c.costi.map(x => x.euro)))], [it ? 'Ho ricevuto' : 'I have received', euro(c.ricevuto)], [it ? 'Ci ho lavorato' : 'I have worked', `${num(Math.round(somma(Object.values(c.ore)) + c.oreAMano), lang)} ${it ? 'ore' : 'hours'}`]];
+  const t = contatore(c, oggi()), sett = Math.round(t.settimana), limite = c.stima.oreASettimana, oreTesto = n => `${num(n, lang)} ${it ? (n === 1 ? 'ora' : 'ore') : (n === 1 ? 'hour' : 'hours')}`;
+  const riquadri = [[it ? 'Ho speso' : 'I have spent', euro(somma(c.costi.map(x => x.euro)))], [it ? 'Ho ricevuto' : 'I have received', euro(c.ricevuto)], [it ? 'Ci ho lavorato' : 'I have worked', oreTesto(Math.round(t.totale))]];
   const nomeMese = m => data(m + '-01', lang, { month: 'long', year: 'numeric' });
   const profili = PROFILI.map(([n, u]) => `<a href="${u}" rel="me noopener">${n}</a>`).join(' ');
   return pag(lang, 'progetto', d, null, it ? 'Una mappa nata cercando librerie' : 'A map that began with looking for bookshops', `<div class="testo">
@@ -240,7 +242,8 @@ ${it ? `<p class="grande">Cercavo le librerie indipendenti su Google Maps e ne t
 <h2>${it ? 'Sostenere il progetto' : 'Supporting the project'}</h2>
 <p>${it ? 'Sto preparando un modo indipendente per ricevere donazioni e coprire le spese del sito. Non è ancora pronto. Intanto qui vedi quanto costa tenerlo in piedi, quanto ho ricevuto e quanto tempo ci metto.' : 'I am setting up an independent way to receive donations to cover the site’s costs. It is not ready yet. Meanwhile, here is what it costs to run, what I have received and how much time I put in.'}</p>
 <dl class="conti">${riquadri.map(([n, v]) => `<div><dt>${n}</dt><dd>${v}</dd></div>`).join('')}</dl>
-<p class="piccolo">${it ? `Dall’inizio al ${data(c.aggiornato, lang)}. La spesa è il consumo del sito misurato da Railway, che lo ospita: l’abbonamento, 5 dollari al mese, lo divido con altri miei progetti. Il dominio non è ancora compreso. Le ore sono una stima, ricavata dagli orari delle mie sessioni di lavoro con Claude.` : `From the start to ${data(c.aggiornato, lang)}. The spending is the site’s usage as measured by Railway, which hosts it: the subscription, 5 dollars a month, is shared with other projects of mine. The domain is not included yet. The hours are an estimate, based on the times of my working sessions with Claude.`}</p>
+<div class="ore">${it ? `Questa settimana: circa ${oreTesto(sett)}` : `This week: about ${oreTesto(sett)}`}<div><i style="width:${Math.min(100, Math.round(100 * t.settimana / limite))}%"></i></div></div>
+<p class="piccolo">${it ? `La spesa, aggiornata al ${data(c.aggiornato, lang)}, è il consumo del sito misurato da Railway, che lo ospita: l’abbonamento, 5 dollari al mese, lo divido con altri miei progetti. Si aggiunge il dominio, circa 10 euro l’anno. Le ore sono una stima che cresce ogni giorno: conto ${limite} ore a settimana per tutto il lavoro, o di più quando le mie sessioni con Claude durano di più.` : `The spending, updated on ${data(c.aggiornato, lang)}, is the site’s usage as measured by Railway, which hosts it: the subscription, 5 dollars a month, is shared with other projects of mine. The domain adds about 10 euros a year. The hours are an estimate that grows every day: I count ${limite} hours a week for all the work, or more when my sessions with Claude run longer.`}</p>
 <h3>${it ? 'Quanto viene usata' : 'How much it is used'}</h3>
 ${mesi.length ? `<table><tr><th>${it ? 'Mese' : 'Month'}</th><th>${it ? 'Visite' : 'Visits'}</th><th>${it ? 'Di chi torna' : 'From people coming back'}</th><th>${it ? 'Mappe scaricate' : 'Maps downloaded'}</th><th>${it ? 'Utile: sì / no' : 'Useful: yes / no'}</th></tr>${mesi.map(m => `<tr><td>${nomeMese(m)}</td><td>${num((conta[m].persone || 0) + (conta[m].ritorni || 0), lang)}</td><td>${num(conta[m].ritorni || 0, lang)}</td><td>${num(conta[m].scaricamenti || 0, lang)}</td><td>${conta[m].su || 0} / ${conta[m].giu || 0}</td></tr>`).join('')}</table>` : ''}
 <p class="piccolo">${it ? 'Chi apre il sito più volte nello stesso giorno conta come una visita sola. So se da quel browser qualcuno è già passato, non so chi è. Sono stime: chi usa due dispositivi o cancella i cookie risulta nuovo.' : 'Opening the site several times on the same day counts as one visit. I know whether someone has already come by from that browser, not who they are. These are estimates: anyone using a second device or deleting cookies looks new.'} <a href="${via(lang, 'privacy')}">${it ? 'Come funziona' : 'How it works'}</a>.</p>

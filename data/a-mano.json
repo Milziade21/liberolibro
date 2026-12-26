@@ -3,15 +3,39 @@
     "n4675178810",
     "n7599002820",
     "n10106929879",
-    "n8631197219"
+    "n8631197219",
+    "n4484423156",
+    "n11976454469",
+    "o41a1e86e357e",
+    "c753"
   ],
-  "confermati": [],
+  "confermati": [
+    "of43ddadae6a5",
+    "o5cfb4ae2dc72",
+    "o92a8d4aa168c",
+    "o919a77d676f9",
+    "o34f87776ee27",
+    "o07bba5fa25a6",
+    "o97b3897b4d43"
+  ],
   "senzaEventi": [
     "n4895862731"
   ],
   "correzioni": {
     "n6976034285": {
       "k": "dischi",
+      "g": null
+    },
+    "of43ddadae6a5": {
+      "a": "Vicolo Passiria 55"
+    },
+    "o07bba5fa25a6": {
+      "ig": "https://www.instagram.com/youm_lecce"
+    },
+    "oe34759c71200": {
+      "g": "religiose"
+    },
+    "n6090482217": {
       "g": null
     }
   },
@@ -27,6 +51,43 @@
       "y": 41.8898,
       "x": 12.5236,
       "w": "https://www.tubalibreria.it"
+    },
+    {
+      "id": "m2",
+      "k": "dischi",
+      "n": "Talomedz Records & Bar",
+      "c": "Bari",
+      "p": "BA",
+      "r": "Puglia",
+      "a": "Via Quintino Sella 232-234",
+      "y": 41.11959,
+      "x": 16.86465,
+      "w": "https://www.talomedz.com/",
+      "ig": "https://www.instagram.com/talomedz.records"
+    },
+    {
+      "id": "m3",
+      "k": "dischi",
+      "n": "Vicious Store",
+      "c": "Locorotondo",
+      "p": "BA",
+      "r": "Puglia",
+      "a": "Corso XX Settembre 29",
+      "y": 40.75362,
+      "x": 17.3278,
+      "w": "https://www.viciousonline.it/"
+    },
+    {
+      "id": "m4",
+      "k": "dischi",
+      "n": "Magic Music",
+      "c": "Ragusa",
+      "p": "RG",
+      "r": "Sicilia",
+      "a": "Via Benedetto Croce 10",
+      "y": 36.92411,
+      "x": 14.72049
     }
-  ]
+  ],
+  "indipendenti": []
 }

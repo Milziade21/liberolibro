@@ -1,6 +1,7 @@
 // node controllo.js: controlla dati, filtri, date, esportazioni e pagine. Fallisce se qualcosa non torna.
 const a = require('assert'), fs = require('fs');
-const { consentito, tipo, quando, eventiJsonLd, eventiIcs, social } = require('./collect.js');
+const { tipo, social, stato, corrisponde, tipoOverture, nomeDi } = require('./passi/regole.js'), { cercaRegistro } = require('./passi/1-fonti.js');
+const { consentito, quando, eventiJsonLd, eventiIcs, negozioOnline } = require('./passi/3-siti.js');
 const { esporta, PARTE } = require('./esporta.js');
 const { pagina, ROTTE } = require('./pagine.js');
 const leggi = f => JSON.parse(fs.readFileSync(`${__dirname}/data/${f}`));
@@ -12,19 +13,41 @@ a.equal(tipo({ shop: 'music', name: 'Dischi Volanti' }), 'dischi');
 a.equal(tipo({ amenity: 'library', name: 'X', access: 'private' }), null);
 a.equal(social('instagram', '@modo'), 'https://www.instagram.com/modo');
 a.equal(social('instagram', 'javascript:alert(1)//instagram.com'), undefined);
-const { negozioOnline } = require('./collect.js'), { delGiorno } = require('./giorno.js');
+const { delGiorno } = require('./giorno.js');
 a.deepEqual(negozioOnline(['https://x.it/notebook', 'https://altro.it/ebook/', 'https://x.it/ebook/', 'https://x.it/product-category/bebe/'], 'www.x.it'), { eb: 'https://x.it/ebook/', sh: 'https://x.it/' });
-const { stato, genere, corrisponde, tipoOverture } = require('./collect.js'), ora = Date.parse('2026-12-26');
+const ora = Date.parse('2026-12-26');
 a.equal(stato('2019-06-21', [{ cf: .39 }], ora), 'dubbia'); // Parnaso, Pozzallo: ha chiuso davvero
 a.equal(stato('2026-05-01', [{ cf: .96 }], ora), 'aperta'); // Eirene, Ragusa
 a.equal(stato('2015-01-01', [], ora), 'dubbia');
 a.equal(stato('2026-06-01', [], ora), 'aperta');
 a.equal(stato('2022-01-01', [{ cf: 0, st: 'permanently_closed' }], ora), 'chiusa');
 a.equal(stato('2022-01-01', [{ cf: 0, st: 'permanently_closed' }, { cf: .9 }], ora), 'aperta'); // cambio di gestione
-a.equal(genere('Didattica Libri Eirene'), 'scuola'); a.equal(genere('Libreria Diocesana'), 'religiose'); a.equal(genere('Modo Infoshop'), undefined);
+// Classificazione: nome, OpenStreetMap, Overture e sito portano prove; senza prove non si indovina.
+const { libreria, biblioteca } = require('./classifica.js'), tipoDi = (nome, x = {}) => { const { g, da } = libreria({ nome, ...x }); return g && `${g} ${da}`; };
+a.equal(tipoDi('Didattica Libri Eirene'), 'scuola nome'); a.equal(tipoDi('Libreria Diocesana'), 'religiose nome'); a.equal(tipoDi('Libreria Manzoni'), undefined);
+a.equal(tipoDi('Libreria San Jacopo', { sito: 'diocesipistoia.it' }), 'religiose sito'); a.equal(tipoDi('Alastor', { ov: 'comic_books_store' }), 'fumetti overture');
+a.equal(tipoDi('Il Dito e la Luna', { osm: { books: 'children' } }), 'ragazzi osm'); a.equal(tipoDi('X', { osm: { books: 'comic;children;adults;textbook' } }), 'varia osm');
+a.equal(tipoDi('X', { testa: 'Libreria indipendente. Narrativa, libri per bambini, fumetti, libri usati' }), 'varia sito'); a.equal(tipoDi('X', { testa: 'Libreria per ragazzi a Torino' }), 'ragazzi sito');
+a.equal(tipoDi('X', { testo: 'Benvenuti. '.repeat(40) }), undefined);
+const reg = cercaRegistro([{ i: 'IT-1', n: 'Biblioteca Comunale di Chieti', x: 14.1, y: 42.3, t: 'pubblica' }, { i: 'IT-2', n: 'Biblioteca del Seminario', x: 14.1001, y: 42.3, t: 'specializzata' }]);
+a.equal(reg({ n: 'Biblioteca Comunale', x: 14.1002, y: 42.3 }), 'pubblica'); a.equal(reg({ n: 'Altro', x: 9, y: 45 }, 'IT-2'), 'specializzata'); a.equal(biblioteca({ nome: 'Biblioteca di Ingegneria' }).g, 'universitaria');
+a.equal(tipo({ shop: 'books', name: 'Libreria S.Paolo', website: 'https://www.disp.it/librerie-san-paolo/' }), null);
 a(corrisponde({ n: 'Parnaso', y: 36.72371, x: 14.84151 }, { n: 'Libreria Parnaso Pozzallo', y: 36.72429, x: 14.84248 }));
+const { catena } = require('./passi/regole.js'); // indipendente? nome, marchio, dominio, titolo del sito
+a.equal(catena({ n: 'Libreria della Torre', w: 'https://chieri.ubiklibri.it/' }), 'indirizzo del sito'); a.equal(catena({ n: 'Libreria Fiore', titolo: 'Libreria Fiore Mondadori | Libri' }), 'titolo del sito');
+a.equal(catena({ n: 'X', marchi: ['Mondadori'] }), 'marchio'); a.equal(catena({ n: 'Libreria Minerva', w: 'https://minerva.it', titolo: 'Libri e ricordi di viaggio' }), undefined);
+const { DIROTTATO, altroGenere } = require('./passi/regole.js');
+for (const x of ['Migliori Casino Non AAMS 2026', 'PUSATSLOT : Pusat Game Slot', 'Migliori Siti Scommesse Stranieri', 'RSLOT77: Platform Slot']) a(DIROTTATO.test(x), x);
+for (const x of ['Biblioteca di Casinalbo', 'Libreria Slowfood']) a(!DIROTTATO.test(x), x);
+a(altroGenere('dischi', 'Cherubini Strumenti Musicali Roma', 'Cherubini') && !altroGenere('dischi', 'Strumenti musicali, vinili e CD', 'Musicò') && altroGenere('libreria', 'Software gestionale per librerie', 'Winvaria') && !altroGenere('libreria', 'Libreria e casa editrice', 'Odos') && altroGenere('libreria', 'Guido Tommasi Editore', 'Guido Tommasi Editore'));
+a.equal(tipoDi('Libreria Brighenti', { testa: 'Libreria Antiquaria Brighenti, libri rari', testo: 'narrativa saggistica viaggi arte poesia '.repeat(12) }), 'usato sito');
+const { nome } = require('./indizi.js'); // guide e Carte Cultura
+a(nomeDi('Riva', 'Riva Musica') && nomeDi('Disclan', 'disclan') && !nomeDi('Casa Del Disco', 'Casa Della Musica') && !nomeDi('Mariposa Duomo', 'Duomo') && !nomeDi('Music Point', 'Mondadori Point'));
+a.equal(nome('VARESE DISCHI S.A.S. DI ROSSI MARIO & C.'), 'Varese Dischi'); a.equal(nome('LIBRERIA DEL VIALE'), 'Libreria del Viale'); a.equal(nome("DISCO D'ORO S.A.S."), "Disco D'Oro");
 a(!corrisponde({ n: 'Libreria Rossi', y: 45, x: 9 }, { n: 'Libreria Bianchi', y: 45.0002, x: 9 }));
-a.equal(tipoOverture({ n: 'Cartolibreria Gloria', t: 'bookstore' }), null); a.equal(tipoOverture({ n: 'Mondadori Bookstore', t: 'bookstore' }), null);
+a.equal(tipoOverture({ n: 'Cartolibreria Gloria', t: 'bookstore' }), null);
+for (const [n, t, k] of [['Pianopiano Record Store', 'vinyl_record_store', 'dischi'], ['PunkFunk • Record Shop Music Bar', 'vinyl_record_store', 'dischi'], ['Youm', 'music_and_dvd_store', 'dischi?'], ['Vini e Vinili', 'wine_bar', null], ['Giannini Pianoforti', 'music_and_dvd_store', null], ['Avangard Dischi Diamantati', 'shopping', null], ['Blockbuster Village', 'music_and_dvd_store', null], ['Mondo Marilù', 'bookstore', 'libreria?']]) a.equal(tipoOverture({ n, t }), k, n);
+a.equal(tipo({ shop: 'electronics', name: 'Dischivolanti' }), null); a.equal(tipo({ shop: 'gift', name: 'Solo Vinili Libri' }), 'dischi?'); a.equal(tipo({ shop: 'tyres', name: 'Rinnova Dischi' }), null); a.equal(tipoOverture({ n: 'Mondadori Bookstore', t: 'bookstore' }), null);
 const R = [[false, '/wp-admin/'], [false, '/*?s='], [false, '/*.pdf$'], [false, '/x'], [true, '/x/ok']];
 a.deepEqual(['/', '/eventi/', '/?s=a', '/a.pdf', '/x/no', '/x/ok/1'].map(p => consentito(R, p)), [true, true, false, false, false, true]);
 a.equal(consentito([[false, '/']], '/eventi'), false);

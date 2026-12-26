@@ -14,7 +14,7 @@ Una libreria manca, ha chiuso o è sbagliata? Usa la pagina «Contatti» del sit
 
 ## Che cosa c'è e che cosa no
 
-Restano fuori le catene e i franchising, riconosciuti dal nome. Ci sono fumetterie, librerie dell'usato, scolastiche e religiose, filtrabili per tipo.
+Restano fuori le catene e i franchising, riconosciuti dal nome, dal marchio, dall'indirizzo o dal titolo del loro sito. Ci sono fumetterie, librerie dell'usato, scolastiche e religiose, filtrabili per tipo.
 
 Per capire se una libreria è ancora aperta si confrontano più fonti. Resta sulla mappa se vale almeno una di queste condizioni:
 
@@ -40,12 +40,37 @@ npm run collect   # aggiorna i dati e rilegge i siti (qualche minuto)
 | [`public/stile.css`](public/stile.css) | l'aspetto; colori e identità sono nelle variabili in cima, e la mappa le legge da lì |
 | [`public/mappa.js`](public/mappa.js) | la mappa: segnaposto, ricerca, schede, download |
 | [`server.js`](server.js) | server, contatori anonimi, moduli, casella `/posta` |
+| [`classifica.js`](classifica.js) | decide di che tipo è un posto, pesando le prove; se non bastano lascia «da classificare» |
 | [`giorno.js`](giorno.js) | sceglie la libreria del giorno: prima il programma in [`data/giorni.json`](data/giorni.json), poi il caso |
 | [`esporta.js`](esporta.js) | KML, CSV e GeoJSON |
-| [`collect.js`](collect.js) | raccolta da OpenStreetMap, confronto con Overture, lettura dei siti |
+| [`collect.js`](collect.js), [`passi/`](passi) | la raccolta, un passo alla volta: vedi sotto |
 | [`overture.py`](overture.py) | estrae librerie e negozi di dischi da Overture Maps (`pip install duckdb`) |
 | [`controllo.js`](controllo.js) | i controlli |
+| [`data/registro.json`](data/registro.json) | tipo delle biblioteche: Anagrafe delle biblioteche italiane, da Wikidata (CC0) |
+| [`data/albo.json`](data/albo.json) | librerie indipendenti nell'Albo ministeriale delle librerie di qualità 2024-2026 |
+| [`carte.py`](carte.py), [`indizi.js`](indizi.js) | una o due volte l'anno, a mano: chi vende libri e dischi secondo le Carte Cultura del Ministero, in [`data/indizi.json`](data/indizi.json) |
+| [`data/guide.json`](data/guide.json) | negozi di dischi nominati da Rockol e Rockit: indizi da confermare |
 | [`data/a-mano.json`](data/a-mano.json) | luoghi aggiunti, corretti o rimossi a mano: gli aggiornamenti li rispettano |
+
+## Come lavora la raccolta
+
+Ogni passo legge un file e ne scrive un altro. Si può guardare che cosa c'è in mezzo e ripartire da lì.
+
+| Passo | Che cosa fa | Che cosa scrive |
+|---|---|---|
+| 1. [Fonti](passi/1-fonti.js) | scarica i dati così come sono: OpenStreetMap, Overture, registro delle biblioteche | `cache/osm.json`, `data/overture.json`, `data/registro.json` |
+| 2. [Unisci](passi/2-unisci.js) | confronta le fonti e toglie i doppioni | `cache/candidati.json` |
+| 3. [Siti](passi/3-siti.js) | legge i siti dei candidati, se lo permettono, e annota soltanto | `cache/siti.json` |
+| 4. [Decidi](passi/4-decidi.js) | tre domande per ogni posto: è aperto? è indipendente? di che tipo è? | `data/luoghi.json` e i file qui sotto |
+| 5. [Controllo](controllo.js) | se qualcosa non torna, non si pubblica niente | |
+
+Le regole stanno in [`passi/regole.js`](passi/regole.js) e [`classifica.js`](classifica.js). Dopo averne cambiata una basta `node collect.js --decidi`: pochi secondi, senza rete.
+
+Quello che non entra non sparisce:
+
+- [`data/scarti.json`](data/scarti.json): chi è rimasto fuori, con il motivo e la prova (catena, chiusa, altro genere di negozio);
+- [`data/da-verificare.json`](data/da-verificare.json): chi potrebbe essere aperto ma non ha conferme;
+- [`data/reti.json`](data/reti.json): possibili piccole reti, da guardare a mano. Non vengono tolte da sole.
 
 <details><summary>Correggere i dati a mano</summary>
 
@@ -62,8 +87,10 @@ L'`id` di un luogo si legge nell'indirizzo quando apri la sua scheda (`/#n470839
 ```
 
 - `confermati`: aperto di sicuro, anche se le fonti non lo dicono.
+- `indipendenti`: non è una catena, anche se il nome o il sito lo fanno credere.
 - `senzaEventi`: ignora il calendario di chi ripubblica eventi non suoi.
-- `k` è `libreria`, `biblioteca` o `dischi`. Tra i link: `w` sito, `eb` ebook, `sh` negozio online, `ig` Instagram, `fb` Facebook, `dc` Discogs.
+- `k` è `libreria`, `biblioteca` o `dischi`. `g` è il tipo: per le librerie `varia`, `ragazzi`, `fumetti`, `usato`, `scuola`, `specializzate`, `religiose`, `cartolibreria`; per le biblioteche `pubblica`, `universitaria`, `scolastica`, `specializzata`. `da` dice quale prova lo ha deciso.
+- Tra i link: `w` sito, `eb` ebook, `sh` negozio online, `ig` Instagram, `fb` Facebook, `dc` Discogs.
 
 `data/giorni.json` è il programma della libreria del giorno:
 
@@ -89,7 +116,7 @@ Servono un volume montato su `/store` e queste variabili:
 
 LiberoLibro maps Italy's independent bookshops, libraries and record shops. You can search and filter the map, download it for Google My Maps, and discover a different place each day. Shop cards link to the shop's own ebooks and online store when it has them, so you do not need Amazon.
 
-Chains and franchises are left out by name. Whether a shop is still open is judged by comparing OpenStreetMap, Overture Maps and the shop's own website. No source is certain, so every card has a button to report a closure. To run it you only need Node 20 or later: `npm start`.
+Chains and franchises are left out, recognised by name, brand, web address or site title. Whether a shop is still open is judged by comparing OpenStreetMap, Overture Maps and the shop's own website. No source is certain, so every card has a button to report a closure. To run it you only need Node 20 or later: `npm start`.
 
 ## Chi ci lavora
 

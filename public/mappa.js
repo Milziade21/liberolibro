@@ -106,15 +106,15 @@ try {
   });
 } catch (e) { console.error(e); $('#mappa').textContent = T.errore; }
 
-const genere = () => $('#genere').value;
+const CON_TIPO = ['libreria', 'biblioteca'], genere = k => $('#g-' + k)?.value || '';
+const passa = l => $(`input[name=tipo][value=${l.k}]`).checked && (!genere(l.k) || (l.g || 'altro') === genere(l.k));
 const scelti = n => $$(`input[name=${n}]:checked`).map(i => i.value);
 function filtra() {
-  const s = scelti('tipo'), g = genere();
-  $('#genere').disabled = !s.includes('libreria');
+  const s = scelti('tipo');
   striscia();
   if (!mappa?.getLayer('libreria')) return;
   for (const k of K) for (const id of [k, k + '-punti']) mappa.setLayoutProperty(id, 'visibility', s.includes(k) ? 'visible' : 'none');
-  for (const id of ['libreria', 'libreria-punti']) mappa.setFilter(id, ['all', ['==', ['get', 'k'], 'libreria'], ...(g ? [['==', ['get', 'g'], g]] : [])]);
+  for (const k of CON_TIPO) for (const id of [k, k + '-punti']) mappa.setFilter(id, ['all', ['==', ['get', 'k'], k], ...(genere(k) ? [['==', ['get', 'g'], genere(k)]] : [])]);
   // Il comune scelto resta a colori pieni e passa davanti; il resto sbiadisce.
   const qui = ['==', ['get', 'c'], scelta], forza = scelta ? ['case', qui, 1, .15] : 1;
   for (const k of K) {
@@ -123,16 +123,16 @@ function filtra() {
     for (const p of ['circle-opacity', 'circle-stroke-opacity']) mappa.setPaintProperty(k + '-punti', p, forza);
   }
 }
-function mostra(k, g) { // accende il filtro che nasconderebbe il luogo richiesto
+function mostra(k, g = '') { // accende il filtro che nasconderebbe il luogo richiesto
   const i = $(`input[name=tipo][value=${k}]`);
   if (!i.checked) i.checked = true;
-  if (k === 'libreria' && genere() && genere() !== g) $('#genere').value = '';
+  if (genere(k) && genere(k) !== g) $('#g-' + k).value = '';
   filtra();
 }
 $('.legenda').addEventListener('change', filtra);
 
 // ---------- città ----------
-const accesi = () => { const s = scelti('tipo'), g = genere(); return luoghi.filter(l => chiave(l) === scelta && s.includes(l.k) && (l.k !== 'libreria' || !g || (l.g || 'altro') === g)); };
+const accesi = () => luoghi.filter(l => chiave(l) === scelta && passa(l));
 function striscia() {
   const s = $('#comune'); s.hidden = !scelta;
   if (!scelta) return s.replaceChildren();
@@ -149,7 +149,7 @@ function scegli(c) {
   const suoi = luoghi.filter(l => chiave(l) === c); if (!suoi.length) return;
   scelta = c;
   if (!accesi().length) { // solo biblioteche, o un filtro che nasconde tutto: si accende quello che c'è
-    $('#genere').value = '';
+    for (const k of CON_TIPO) $('#g-' + k).value = '';
     if (!accesi().length) for (const l of suoi) $(`input[name=tipo][value=${l.k}]`).checked = true;
   }
   filtra(); chiudi(); $('#risultati').replaceChildren(); $('#q').value = '';
@@ -171,11 +171,11 @@ function apri(id, vola = true) {
   const link = [[T.sito, l.w], [T.negozio, l.sh], [T.ebook, l.eb], ['Instagram', l.ig], ['Facebook', l.fb], ['Discogs', l.dc]].filter(x => x[1]);
   const s = $('#scheda');
   s.style.setProperty('--c', `var(--${l.k})`);
-  s.innerHTML = `<button class="x" aria-label="${T.chiudi}">×</button><h2>${esc(l.n)}</h2><p>${T.tipo1[l.k]}${l.g ? `, ${T.generi[l.g].toLowerCase()}` : l.u ? `. ${T.usato}` : ''}</p><p>${l.a ? esc(l.a) + '<br>' : ''}<a href="#citta=${encodeURIComponent(chiave(l))}" title="${T.tuttaCitta}">${esc(chiave(l))}</a></p>`
+  s.innerHTML = `<button class="x" aria-label="${T.chiudi}">×</button><h2>${esc(l.n)}</h2><p>${T.tipo1[l.k]}${l.g ? ` · ${T.generi[l.k][l.g]}` : ''}${l.u && l.g !== 'usato' ? `. ${T.usato}` : ''}</p><p>${l.a ? esc(l.a) + '<br>' : ''}<a href="#citta=${encodeURIComponent(chiave(l))}" title="${T.tuttaCitta}">${esc(chiave(l))}</a></p>`
     + (T.giorno?.id === l.id ? `<p><a href="${T.giorno.via}"><b>${T.delgiorno[l.k]}</b></a>. ${esc(T.giorno.prova)}</p>` : '')
     + (link.length ? `<p class="link">${link.map(([n, u]) => `<a href="${esc(u)}" target="_blank" rel="noopener">${n}</a>`).join('')}</p>` : '')
     + (l.o ? `<p><b>${T.orari}</b><br>${esc(orari(l.o)).replace(/\n/g, '<br>')}</p>` : '')
-    + `<p class="link"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${T.maps}</a><a href="https://maps.apple.com/?ll=${l.y},${l.x}&q=${encodeURIComponent(l.n)}" target="_blank" rel="noopener">${T.apple}</a></p><p class="piccolo">${T.nota}</p><button type="button" class="chiuso">${T.chiuso}</button>`;
+    + `<p class="link"><a href="https://www.google.com/maps/search/?api=1&query=${q}" target="_blank" rel="noopener">${T.maps}</a><a href="https://maps.apple.com/?ll=${l.y},${l.x}&q=${encodeURIComponent(l.n)}" target="_blank" rel="noopener">${T.apple}</a></p><p class="piccolo">${l.da ? `${T.tipoDa} ${T.da[l.da]}. ` : T.generi[l.k] ? `${T.tipoNo} <a href="${T.contatti}">${T.tipoDimmi}</a>. ` : ''}${T.nota}</p><button type="button" class="chiuso">${T.chiuso}</button>`;
   s.hidden = false; s.scrollTop = 0; s.focus({ preventScroll: true });
   s.querySelector('.x').onclick = chiudi;
   s.querySelector('.chiuso').onclick = async e => {
@@ -205,6 +205,7 @@ function cerca() {
     scegli(b.dataset.c); $('#q').blur();
   };
 }
+$('.giorno')?.addEventListener('click', e => apri(e.currentTarget.dataset.l));
 $('#q').addEventListener('input', () => { clearTimeout(attesa); attesa = setTimeout(cerca, 120); });
 $('#q').addEventListener('keydown', e => { if (e.key === 'Enter') { clearTimeout(attesa); cerca(); $('#risultati button')?.click(); } });
 

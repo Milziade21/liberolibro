@@ -23,8 +23,8 @@ function esporta(luoghi, q) {
     + v.map(l => `<Placemark><name>${xml(l.n)}</name><description>${xml([TIPI[l.k].nome, indirizzo(l), ...link(l)].join('\n'))}</description><styleUrl>#${l.k}</styleUrl><Point><coordinates>${l.x},${l.y}</coordinates></Point></Placemark>`).join('\n')
     + '\n</Document></kml>\n' };
   if (formato === 'csv') return { nome, tipo: 'text/csv; charset=utf-8', corpo:
-    '\ufeffnome,tipo,indirizzo,comune,provincia,regione,latitudine,longitudine,sito,instagram,facebook,discogs\n'
-    + v.map(l => [l.n, TIPI[l.k].nome, l.a, l.c, l.p, l.r, l.y, l.x, l.w, l.ig, l.fb, l.dc].map(csv).join(',')).join('\n') + '\n' };
+    '\ufeffnome,tipo,categoria,indirizzo,comune,provincia,regione,latitudine,longitudine,sito,instagram,facebook,discogs\n'
+    + v.map(l => [l.n, TIPI[l.k].nome, l.g, l.a, l.c, l.p, l.r, l.y, l.x, l.w, l.ig, l.fb, l.dc].map(csv).join(',')).join('\n') + '\n' };
   if (formato === 'geojson') return { nome, tipo: 'application/geo+json; charset=utf-8', corpo: JSON.stringify({ type: 'FeatureCollection', attribution: '© OpenStreetMap contributors, ODbL; Overture Maps Foundation',
     features: v.map(({ x, y, ...p }) => ({ type: 'Feature', geometry: { type: 'Point', coordinates: [x, y] }, properties: p })) }) };
   return null;

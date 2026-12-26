@@ -33,3 +33,5 @@ if (mot) {
   };
   mot.addEventListener('change', adatta); adatta();
 }
+
+if (navigator.cookieEnabled) fetch('/api/visita', { method: 'POST' }).catch(() => {}); // conta le persone: vedi la pagina privacy

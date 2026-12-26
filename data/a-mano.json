@@ -1,12 +1,20 @@
 {
   "rimossi": [
-    "n4675178810"
+    "n4675178810",
+    "n7599002820",
+    "n10106929879",
+    "n8631197219"
   ],
   "confermati": [],
   "senzaEventi": [
     "n4895862731"
   ],
-  "correzioni": {},
+  "correzioni": {
+    "n6976034285": {
+      "k": "dischi",
+      "g": null
+    }
+  },
   "aggiunti": [
     {
       "id": "m1",

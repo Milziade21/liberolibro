@@ -5,7 +5,7 @@
 *A map of independent bookshops, libraries and record shops in Italy. In Italian and English, with no ads, no sign-up and no star ratings. [English below](#in-english).*
 
 - **Una mappa in 3D** con ricerca e filtri. Le biblioteche si accendono con un clic.
-- **Il luogo del giorno**: ogni giorno una libreria o un negozio di dischi, la domenica una biblioteca, con scritto come è stato controllato.
+- **La libreria del giorno**: una al giorno, scelta con un'idea strana o a caso, con scritto come è stata controllata.
 - **Non comprarlo su Amazon, compralo da loro**: quando esistono, sulla scheda ci sono i link agli ebook e al negozio online della libreria.
 - **Da portare via**: file per Google My Maps (KML), tabella (CSV), GeoJSON, immagine.
 - **Appuntamenti** letti dai siti dei luoghi, mai dai social.
@@ -40,7 +40,7 @@ npm run collect   # aggiorna i dati e rilegge i siti (qualche minuto)
 | [`public/stile.css`](public/stile.css) | l'aspetto; colori e identità sono nelle variabili in cima, e la mappa le legge da lì |
 | [`public/mappa.js`](public/mappa.js) | la mappa: segnaposto, ricerca, schede, download |
 | [`server.js`](server.js) | server, contatori anonimi, moduli, casella `/posta` |
-| [`giorno.js`](giorno.js) | sceglie il luogo del giorno |
+| [`giorno.js`](giorno.js) | sceglie la libreria del giorno: prima il programma in [`data/giorni.json`](data/giorni.json), poi il caso |
 | [`esporta.js`](esporta.js) | KML, CSV e GeoJSON |
 | [`collect.js`](collect.js) | raccolta da OpenStreetMap, confronto con Overture, lettura dei siti |
 | [`overture.py`](overture.py) | estrae librerie e negozi di dischi da Overture Maps (`pip install duckdb`) |
@@ -64,6 +64,12 @@ L'`id` di un luogo si legge nell'indirizzo quando apri la sua scheda (`/#n470839
 - `confermati`: aperto di sicuro, anche se le fonti non lo dicono.
 - `senzaEventi`: ignora il calendario di chi ripubblica eventi non suoi.
 - `k` è `libreria`, `biblioteca` o `dischi`. Tra i link: `w` sito, `eb` ebook, `sh` negozio online, `ig` Instagram, `fb` Facebook, `dc` Discogs.
+
+`data/giorni.json` è il programma della libreria del giorno:
+
+```json
+{ "2027-01-01": { "id": "n123", "it": { "titolo": "...", "testo": "Un paragrafo.\n\nUn altro." }, "en": { "titolo": "...", "testo": "..." } } }
+```
 
 I costi mensili pubblicati sul sito stanno in `data/costi.json`: `[{ "mese": "2027-01", "voce": "Hosting", "euro": 5 }]`
 </details>

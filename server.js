@@ -12,7 +12,7 @@ fs.mkdirSync(STORE, { recursive: true });
 
 const leggi = f => JSON.parse(fs.readFileSync(path.join(__dirname, 'data', f)));
 const tutti = leggi('luoghi.json');
-const dati = { luoghi: tutti, eventi: leggi('eventi.json'), aggiornato: leggi('aggiornato.json'), costi: leggi('costi.json'), daVerificare: leggi('da-verificare.json') };
+const dati = { luoghi: tutti, eventi: leggi('eventi.json'), aggiornato: leggi('aggiornato.json'), costi: leggi('costi.json'), daVerificare: leggi('da-verificare.json'), programma: leggi('giorni.json') };
 const zippati = new Map();
 
 // ---------- controlli a mano (da /posta): { id: { d: 'AAAA-MM-GG', e: 'aperta'|'chiusa' } }. Un luogo chiuso sparisce subito. ----------
@@ -25,7 +25,7 @@ function applica() {
   luoghiJson = JSON.stringify(dati.luoghi); zippati.delete('luoghi'); scelto = {};
 }
 applica();
-const giorno = () => { const g = oggi(); if (scelto.g !== g) scelto = { g, l: delGiorno(dati.luoghi, g) }; return scelto.l; };
+const giorno = () => { const g = oggi(); if (scelto.g !== g) scelto = { g, l: delGiorno(dati.luoghi, g, dati.programma) }; return scelto.l; };
 const scrivi = (f, s) => { fs.writeFileSync(f + '.tmp', s); fs.renameSync(f + '.tmp', f); };
 
 // ---------- contatori anonimi: solo totali per mese, nessun identificativo ----------
@@ -36,6 +36,17 @@ const piu = k => { const m = new Date().toISOString().slice(0, 7); (conta[m] ||=
 const salva = () => { if (!sporco) return; scrivi(FC, JSON.stringify(conta)); sporco = false; };
 setInterval(salva, 10e3).unref();
 for (const s of ['SIGTERM', 'SIGINT']) process.on(s, () => { salva(); process.exit(0); });
+
+// ---------- persone: un cookie con dentro solo la data dell'ultima visita, uguale per tutti quelli venuti quel giorno. Niente identificativi. ----------
+// ponytail: la chiamata si può falsificare e chi cancella i cookie conta due volte. Per capire se il sito è usato basta.
+function visita(req, res) {
+  if (req.headers['sec-gpc'] === '1' || req.headers.dnt === '1' || /bot|crawl|spider|preview|curl|headless/i.test(req.headers['user-agent'] || 'bot')) return rispondi(req, res, 204);
+  const g = oggi(), prima = (req.headers.cookie || '').match(/(?:^|; )visita=(\d{4}-\d\d-\d\d)(?:;|$)/)?.[1];
+  if (prima === g) return rispondi(req, res, 204);
+  if (prima?.slice(0, 7) !== g.slice(0, 7)) piu('persone');
+  if (prima) piu('ritorni');
+  rispondi(req, res, 204, undefined, undefined, { 'Set-Cookie': `visita=${g}; Path=/; Max-Age=15552000; SameSite=Lax; HttpOnly${/https/.test(req.headers['x-forwarded-proto']) ? '; Secure' : ''}` });
+}
 
 // ---------- messaggi: una riga JSON ciascuno, cancellati dopo 12 mesi ----------
 const FM = path.join(STORE, 'messaggi.jsonl');
@@ -83,7 +94,7 @@ function posta(req, res) { // casella privata: HTTP Basic, esiste solo se la pas
     if (data && troppi(req.headers['x-real-ip'] || req.socket.remoteAddress)) return rispondi(req, res, 429, 'text/plain', 'troppi tentativi');
     res.setHeader('WWW-Authenticate', 'Basic realm="posta"'); return rispondi(req, res, 401, 'text/plain', '401');
   }
-  if (req.method !== 'POST') return rispondi(req, res, 200, 'text/html; charset=utf-8', postaHtml(messaggi().reverse(), Array.from({ length: 7 }, (_, i) => [oggi(i), delGiorno(dati.luoghi, oggi(i))]), dati, tutti), { 'Cache-Control': 'no-store' });
+  if (req.method !== 'POST') return rispondi(req, res, 200, 'text/html; charset=utf-8', postaHtml(messaggi().reverse(), Array.from({ length: 7 }, (_, i) => [oggi(i), delGiorno(dati.luoghi, oggi(i), dati.programma)]), dati, tutti), { 'Cache-Control': 'no-store' });
   // Il browser rimanda la password da solo: si accettano solo invii partiti da questa stessa pagina.
   let da; try { da = new URL(req.headers.origin).host; } catch { /* assente o 'null' */ }
   if (da !== req.headers.host) return rispondi(req, res, 403, 'text/plain', '403');
@@ -117,6 +128,7 @@ function gestisci(req, res) {
   let u; try { u = new URL(req.url, 'http://x'); u.p = decodeURIComponent(u.pathname); } catch { return rispondi(req, res, 400, 'text/plain', '400'); }
   if (u.p.includes('\0')) return rispondi(req, res, 400, 'text/plain', '400');
   if (req.method === 'POST' && u.p === '/api/messaggio') return ricevi(req, res);
+  if (req.method === 'POST' && u.p === '/api/visita') return visita(req, res);
   if (u.p === '/posta') return posta(req, res);
   if (req.method !== 'GET' && req.method !== 'HEAD') return rispondi(req, res, 405, 'text/plain', '405');
   if (u.p === '/salute') return rispondi(req, res, 200, 'text/plain', 'ok');
@@ -129,7 +141,6 @@ function gestisci(req, res) {
   }
   const p = u.p.length > 1 ? u.p.replace(/\/$/, '') : u.p;
   if (ROTTE[p]) {
-    if (req.method === 'GET' && !/bot|crawl|spider|preview|curl|headless/i.test(req.headers['user-agent'] || 'bot')) piu('pagine');
     dati.giorno = giorno();
     return rispondi(req, res, 200, 'text/html; charset=utf-8', pagina(p, dati, conta, u.searchParams));
   }

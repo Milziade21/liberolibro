@@ -104,8 +104,8 @@ th, td { text-align: left; padding: .45rem .6rem .45rem 0; border-bottom: 1px so
 .modulo { display: grid; gap: 1rem; padding-top: .5rem; }
 .posto { display: grid; gap: 1rem; } .posto[hidden] { display: none; }
 .chi { display: flex; flex-wrap: wrap; gap: 1.5rem; } .chi > div { flex: 1 1 16rem; } .chi img { width: 12rem; height: 15rem; object-fit: cover; border: 2px solid var(--riga); }
-.oggi { max-width: 41rem; margin: 2rem 1.25rem 0 max(1.25rem, 25vw); padding: 1.2rem 1.4rem 1.4rem; border: 2px solid var(--riga); border-top: .8rem solid var(--c); }
-.oggi p { margin: .3rem 0 0; } .oggi h2 { margin: .1rem 0; font-size: 2rem; line-height: 1.1; letter-spacing: -.02em; overflow-wrap: anywhere; } .oggi h3 { margin: 1.2rem 0 .3rem; font-size: 1.15rem; } .oggi ul { margin: 0; padding-left: 1.2rem; }
+nav .rosso { color: var(--libreria); font-weight: 700; }
+.p-giorno .apertura { flex-direction: column; align-items: flex-start; justify-content: flex-end; background: var(--libreria); color: #fff; } .p-giorno .apertura p { margin: 0 0 1rem; font-weight: 500; font-size: 1.3rem; } .p-giorno .apertura h1 { max-width: 16ch; font-size: clamp(2.4rem, 7vw, 6rem); overflow-wrap: anywhere; }
 .posta main { max-width: 44rem; margin: 0 auto; padding: 1rem 1.25rem 4rem; } .posta article { border-top: 1px solid var(--riga); padding: .8rem 0; overflow-wrap: anywhere; } .posta article p { margin: .3rem 0; } .posta button { padding: .4rem .8rem; border: 2px solid var(--riga); background: #fff; }
 .modulo label { display: grid; gap: .25rem; font-weight: 500; }
 .modulo input, .modulo textarea, .modulo select { width: 100%; padding: .6rem .7rem; border: 2px solid var(--riga); background: #fff; font-weight: 400; }
@@ -136,7 +136,8 @@ footer p { margin: .8rem 0 0; } footer p:not(.piccolo) a { margin-right: 1.2rem;
   nav a:has(.lungo)::first-letter { text-transform: uppercase; }
   nav a:has(.lungo) { display: inline-block; }
   nav .lingua { position: absolute; top: .3rem; right: 1.25rem; }
-  .testo, .eventi, .oggi { margin-inline: 1.25rem; }
+  nav .rosso { position: absolute; top: .3rem; right: 5.4rem; }
+  .testo, .eventi { margin-inline: 1.25rem; }
   .testo .grande { font-size: 1.35rem; }
   .apertura { min-height: 24rem; } .apertura .forma { height: 80%; bottom: auto; top: -8%; right: -12vw; }
   .eventi li { grid-template-columns: 5rem 1fr; }
@@ -148,3 +149,4 @@ footer p { margin: .8rem 0 0; } footer p:not(.piccolo) a { margin-right: 1.2rem;
   #scheda { top: auto; bottom: 0; left: 0; right: 0; width: 100%; max-height: 65%; border-width: .8rem 0 0; }
 }
 @media (prefers-reduced-motion: no-preference) { .apertura .forma { animation: entra .7s cubic-bezier(.2, .8, .2, 1); } @keyframes entra { from { transform: translateY(-60%); } } }
+@media (max-width: 380px) { nav { gap: .5rem; font-size: .84rem; } }

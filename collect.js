@@ -12,7 +12,7 @@ const QUERY = `[out:json][timeout:170];area["ISO3166-1"="IT"][admin_level=2]->.a
 
 // Catene e franchising: confronto sul nome e sul tag brand.
 const CATENE = /feltrinelli|mondadori|giunti|\bubik\b|libraccio|librerie?[ .]?coop\b|mel ?bookstore|\bathesia\b|\bpaoline\b|(?:^|libreria )san paolo$|pensieri belli|giuffr[eè]|\bfunside\b|\bricordi\b|libropoli|media ?world|\bfnac\b/i;
-const NON_LIBRERIE = /^(edicol|cartoleria|cartolibreria$|giornali|bookshop$)|tabacch|copister|bookshop.*(museo|castello|palazzo|nuraxi)|museion/i;
+const NON_LIBRERIE = /^(edicol|cartoleria|cartolibreria$|colorific|giornali|bookshop$)|tabacch|copister|bookshop.*(museo|castello|palazzo|nuraxi)|museion/i;
 const DISCHI = /disc[oh]|\bdisc\b|vinil|vinyl|record|\bcd\b|groove/i;
 const STRUMENTI = /pianofort|strument|chitarr|guitar|liuter|organ[oi]\b|sala? prov|studio reg|piano\b/i;
 

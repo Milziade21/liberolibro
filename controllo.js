@@ -44,10 +44,16 @@ for (const l of luoghi) {
 }
 for (const e of eventi) a(ids.has(e.l) && /^\d{4}-\d\d-\d\d$/.test(e.d) && (!e.w || /^https?:/.test(e.w)), JSON.stringify(e));
 
-// Luogo del giorno: stesso giorno stesso luogo, giorni diversi luoghi diversi, la domenica una biblioteca, mai uno appena segnato chiuso.
+// Libreria del giorno: stesso giorno stessa libreria, giorni diversi librerie diverse, il programma ha la precedenza, mai una appena segnata chiusa.
 const g1 = delGiorno(luoghi, '2026-12-28');
-a(g1.k !== 'biblioteca' && g1.w && delGiorno([...luoghi].reverse(), '2026-12-28') === g1);
-a.equal(delGiorno(luoghi, '2026-12-27').k, 'biblioteca');
+a(g1.k === 'libreria' && g1.w && delGiorno([...luoghi].reverse(), '2026-12-28') === g1);
+a.equal(delGiorno(luoghi, '2026-12-28', { '2026-12-28': { id: luoghi[7].id } }), luoghi[7]);
+a.equal(delGiorno(luoghi, '2026-12-28', { '2026-12-28': { id: 'sparita' } }), g1);
+const programma = leggi('giorni.json');
+for (const [g, p] of Object.entries(programma)) {
+  a(/^\d{4}-\d\d-\d\d$/.test(g) && p.id && ['it', 'en'].every(x => p[x]?.titolo && p[x]?.testo), 'giorni.json: ' + g);
+  if (!ids.has(p.id)) console.warn(`ATTENZIONE: il posto del ${g} non è sulla mappa, quel giorno uscirà una libreria a caso`); // non blocca l'aggiornamento dei dati
+}
 a.notEqual(delGiorno(luoghi.filter(l => l !== g1), '2026-12-28').id, g1.id);
 a(new Set(Array.from({ length: 28 }, (_, i) => delGiorno(luoghi, `2027-02-${String(i + 1).padStart(2, '0')}`).id)).size > 24);
 
@@ -58,6 +64,8 @@ a.equal(somma, B, 'le parti non coprono tutto');
 a.equal(esporta(luoghi, q({ tipi: 'constructor', regione: 'Atlantide' })), null);
 a(esporta([{ ...luoghi[0], n: '=1+1' }], q({ formato: 'csv' })).corpo.includes("'=1+1"));
 
-const d = { luoghi, eventi, aggiornato: leggi('aggiornato.json'), costi: leggi('costi.json'), daVerificare: leggi('da-verificare.json'), verifiche: {}, perId: new Map(luoghi.map(l => [l.id, l])) };
+const d = { luoghi, eventi, aggiornato: leggi('aggiornato.json'), costi: leggi('costi.json'), daVerificare: leggi('da-verificare.json'), verifiche: {}, programma, perId: new Map(luoghi.map(l => [l.id, l])) };
+d.giorno = g1;
+a(!pagina('/libreria-del-giorno', { ...d, programma: { [require('./giorno.js').oggi()]: { id: g1.id, it: { titolo: '<b>T', testo: 'uno\n\ndue' } } } }, {}, q({})).includes('<b>T'));
 for (const r in ROTTE) { const h = pagina(r, d, { '2026-12': { pagine: 1 } }, q({ regione: '<script>' })); a(!/undefined|NaN|\[object/.test(h), r); a(!h.includes('<script>"'), r); }
 console.log(`OK: ${luoghi.length} luoghi, ${eventi.length} eventi, ${Object.keys(ROTTE).length} pagine`);

@@ -1,1 +1,79 @@
-{}
+{
+ "2027-01-01": {
+  "id": "n1289266341",
+  "it": {
+   "titolo": "La libreria più in alto",
+   "testo": "L'anno comincia dall'alto. Ho calcolato la quota di tutte le 2.796 librerie della mappa e le ho messe in fila. Questa è la prima: sta a Champoluc, in Val d'Ayas, a circa 1.560 metri.\n\nLa seconda è Il Miscuglio, a Madesimo, una quindicina di metri più in basso. Sopra i mille metri ne ho trovate venti in tutto.\n\nÈ una libreria di montagna da più di trent'anni: carte dei sentieri, racconti, storie scritte da chi vive nella valle. E manuali sulle erbe, con le istruzioni per farne liquori."
+  },
+  "en": {
+   "titolo": "The highest bookshop",
+   "testo": "The year starts from the top. I worked out the altitude of all 2,796 bookshops on the map and put them in order. This one comes first: it is in Champoluc, in the Ayas valley, at about 1,560 metres.\n\nSecond is Il Miscuglio in Madesimo, some fifteen metres lower. Only twenty in all are above a thousand metres.\n\nIt has been a mountain bookshop for more than thirty years: trail maps, fiction, stories written by people from the valley. And handbooks on herbs, with instructions for turning them into liqueurs."
+  }
+ },
+ "2027-01-02": {
+  "id": "n7075372135",
+  "it": {
+   "titolo": "La biblioteca sotto il mare",
+   "testo": "Dopo la cima, il fondo. La biblioteca di Porto Tolle, nel Delta del Po, è la più bassa delle 5.213 sulla mappa: tra uno e tre metri sotto il livello del mare.\n\nHo confrontato tre modelli del terreno. Non sono d'accordo sui centimetri, ma tutti e tre la mettono sotto zero, ed è l'unica. Subito dopo viene Jolanda di Savoia, nel Ferrarese.\n\nDalla libreria di ieri si scende di circa 1.560 metri."
+  },
+  "en": {
+   "titolo": "The library below the sea",
+   "testo": "After the top, the bottom. The library in Porto Tolle, in the Po Delta, is the lowest of the 5,213 on the map: between one and three metres below sea level.\n\nI compared three terrain models. They disagree on the centimetres, but all three put it below zero, and it is the only one. Next comes Jolanda di Savoia, near Ferrara.\n\nFrom yesterday's bookshop it is about 1,560 metres down."
+  }
+ },
+ "2027-01-03": {
+  "id": "o18f98ccd8511",
+  "it": {
+   "titolo": "I dischi più in alto",
+   "testo": "Si risale. Il negozio di dischi più alto della mappa è a Livigno, a circa 1.815 metri.\n\nTra i 232 negozi di dischi non c'è gara. Il secondo è a Leonforte, in Sicilia, oltre 1.100 metri più in basso. È anche il punto più alto di tutta la mappa, librerie e biblioteche comprese.\n\nHa aperto nel 1982 e racconta di essere stato il primo negozio di dischi del paese. Oggi vende anche videogiochi."
+  },
+  "en": {
+   "titolo": "The highest records",
+   "testo": "Back up. The highest record shop on the map is in Livigno, at about 1,815 metres.\n\nAmong the 232 record shops there is no contest. The runner-up is in Leonforte, Sicily, more than 1,100 metres lower down. This is also the highest point on the whole map, bookshops and libraries included.\n\nIt opened in 1982 and says it was the first record shop in town. These days it sells video games too."
+  }
+ },
+ "2027-01-04": {
+  "id": "n9724560685",
+  "it": {
+   "titolo": "La biblioteca sul vulcano",
+   "testo": "Finiti i botti di Capodanno, resta un posto che li fa tutto l'anno. Ho misurato la distanza tra i luoghi della mappa e i crateri dello Stromboli: questa biblioteca è a circa due chilometri e mezzo, ed è l'unico posto dell'isola sulla mappa.\n\nIl vulcano è quasi sempre in attività. In un bollettino dell'INGV dell'aprile 2026 si contavano da 4 a 9 esplosioni all'ora.\n\nL'ha aperta nel 2011 un'associazione dell'isola, Scuola in Mezzo al Mare. Ha più di 3.000 libri, e nel 2019 oltre 56.000 persone hanno firmato per salvarla."
+  },
+  "en": {
+   "titolo": "The library on the volcano",
+   "testo": "The New Year's fireworks are over, but one place sets them off all year round. I measured the distance between the places on the map and the craters of Stromboli: this library is about two and a half kilometres away, and it is the only place on the island that is on the map.\n\nThe volcano is almost always active. In one April 2026 bulletin, INGV, Italy's volcano institute, counted 4 to 9 explosions an hour.\n\nIt was opened in 2011 by an association on the island, Scuola in Mezzo al Mare. It has more than 3,000 books, and in 2019 over 56,000 people signed a petition to save it."
+  }
+ },
+ "2027-01-05": {
+  "id": "n424863732",
+  "it": {
+   "titolo": "La libreria con più pioggia",
+   "testo": "Ho incrociato le 2.796 librerie della mappa con due archivi del clima e ho cercato quella dove piove di più. È La Libreria di Cividale del Friuli: quasi 2.000 millimetri in un anno medio, più di quattro volte Cagliari.\n\nHo lasciato fuori 191 librerie, perché lì i due archivi non vanno d'accordo. La seconda è a Trieste.\n\nLa gestiscono due fratelli, Pietro e Paolo Boer. Hanno anche una piccola casa editrice, nata per recuperare testi dimenticati. Cercano pure i libri introvabili: un buon motivo per entrare, oltre alla pioggia."
+  },
+  "en": {
+   "titolo": "The bookshop with the most rain",
+   "testo": "I matched the 2,796 bookshops on the map with two climate archives and looked for the one that gets the most rain. It is La Libreria in Cividale del Friuli: almost 2,000 millimetres in an average year, more than four times as much as Cagliari.\n\nI left out 191 bookshops where the two archives disagree. Second place goes to Trieste.\n\nIt is run by two brothers, Pietro and Paolo Boer. They also have a small publishing house, started to bring back forgotten texts. And they track down hard-to-find books: a good reason to step inside, besides the rain."
+  }
+ },
+ "2027-01-06": {
+  "id": "w688863438",
+  "it": {
+   "titolo": "La biblioteca con più sole",
+   "testo": "Dalla pioggia al sole. Tra tutti gli 8.241 luoghi della mappa, quello che ne riceve di più è la biblioteca di Santa Croce Camerina, nel Ragusano.\n\nHo guardato quanta energia del sole arriva a terra in un anno medio: qui circa 1.840 kilowattora per metro quadro. La biblioteca all'ultimo posto, a Colere, nella Bergamasca, si ferma a 1.080.\n\nÈ intitolata a Giovanni Verga. Non ci si va solo per i libri: nel 2026 ha ospitato una mostra e un cineforum per bambini."
+  },
+  "en": {
+   "titolo": "The library with the most sun",
+   "testo": "From rain to sun. Of all the 8,241 places on the map, the one that gets the most is the library in Santa Croce Camerina, near Ragusa in Sicily.\n\nI looked at how much of the sun's energy reaches the ground in an average year: here it is about 1,840 kilowatt-hours per square metre. The library in last place, in Colere, near Bergamo, gets 1,080.\n\nIt is named after the novelist Giovanni Verga. People don't come only for the books: in 2026 it hosted an exhibition and a children's film club."
+  }
+ },
+ "2027-01-07": {
+  "id": "o3b5e5246fa99",
+  "it": {
+   "titolo": "La libreria con più neve",
+   "testo": "Venerdì era seconda per altezza, oggi è prima per neve. Il Miscuglio sta a Madesimo, in Valle Spluga, a circa 1.545 metri.\n\nHo preso le librerie più nevose secondo un archivio del clima e ne ho ricontrollate undici su altri due. Madesimo è prima in due archivi e terza nel terzo, dove vince Macugnaga. Sono stime: tra i due metri e i due metri e mezzo di neve fresca in un anno medio.\n\nTiene fede al nome: libri, giochi, giornali e regali, tutto insieme. Quando in paese c'è una presentazione, capita che i libri li porti Il Miscuglio."
+  },
+  "en": {
+   "titolo": "The bookshop with the most snow",
+   "testo": "On Friday it came second for altitude, today it comes first for snow. Il Miscuglio is in Madesimo, in the Spluga valley, at about 1,545 metres.\n\nI took the snowiest bookshops according to one climate archive and checked eleven of them against two more. Madesimo is first in two archives and third in the other, where Macugnaga wins. These are estimates: between two and two and a half metres of fresh snow in an average year.\n\nThe name means \"the mixture\", and it fits: books, games, newspapers and gifts, all together. When there is a book event in the village, Il Miscuglio may well be the one bringing the books."
+  }
+ }
+}
